@@ -148,6 +148,7 @@ Type HELP or ? to see available commands.
     let Files = [];
     let Variables = [];
     let KeyBinds = [];
+    let KeysDown = [];
     let gameLoop = null;
     let CurrentFile = "";
     let CurrentLine = 0;
@@ -721,7 +722,14 @@ printLine(" " + rawCommand);
         for (let i = 0; i < Files.length; i++) { 
         if (Files[i].startsWith(file + "|")) { 
         clearInterval(gameLoop);
-        gameLoop = setInterval(function () { runCommand("RUN " + file); }, ms);
+        gameLoop = setInterval(function () { 
+        for (let j = 0; j < KeyBinds.length; j++) {
+        let b = KeyBinds[j].split("|");
+        if (b[1] === "held" && KeysDown.includes(b[0].toLowerCase())) {
+        runCommand(b[2]);
+        }
+        }
+        runCommand("RUN " + file); }, ms);
         printLine("Looping " + file + " every " + ms + "ms");
         return;
         } 
@@ -839,6 +847,7 @@ printLine(" " + rawCommand);
     //CLEARKEYS COMMAND
     } else if (cmd === "CLEARKEYS") {
     keybinds = [];
+    KeysDown = [];
     //alert(keybinds)
     //RANDOM COMMAND
     } else if (cmd === "RAND") {
@@ -1033,12 +1042,15 @@ printLine(" " + rawCommand);
       
     document.addEventListener("keydown", function (event) {
     if (showingScreen === false) return;
+    let k = event.key.toLowerCase();
+    if (!KeysDown.includes(k)) KeysDown.push(k);
+
     event.preventDefault();
     let BindParts = 0
     for (let i = 0; i < KeyBinds.length; i++) { 
     BindParts = KeyBinds[i].split("|")
     if (BindParts[0].toLowerCase() === event.key.toLowerCase()) {
-    if (BindParts[1] === "pressed" && event.repeat === false || BindParts[1] === "held") {
+    if (BindParts[1] === "pressed" && event.repeat === false) {
         runCommand(BindParts[2])
     }
     }
@@ -1046,6 +1058,8 @@ printLine(" " + rawCommand);
      });
     document.addEventListener("keyup", function (event) {
     if (showingScreen === false) return;
+    let idx = KeysDown.indexOf(event.key.toLowerCase());
+    if (idx !== -1) KeysDown.splice(idx, 1);
     let BindParts = 0
     for (let i = 0; i < KeyBinds.length; i++) { 
     BindParts = KeyBinds[i].split("|")
@@ -1073,6 +1087,9 @@ printLine(" " + rawCommand);
         cmdInput.focus();
       }
     });
+window.addEventListener("blur", function () {
+  KeysDown = [];
+});
 
   </script>
 
