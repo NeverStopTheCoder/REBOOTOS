@@ -132,7 +132,7 @@ Type HELP or ? to see available commands.
       <input id="cmd-input" type="text" placeholder="Type a command and press Enter..." autofocus />
     </div>
   </div>
-
+<input type="file" accept=".reboot" style="display:none;">
   <!-- Screen View -->
   <div id="screen-view">
     <canvas id="screen" width="320" height="200"></canvas>
@@ -321,6 +321,8 @@ printLine(" " + rawCommand);
         printLine("  RENAME <oldname> <newname> - Rename a file");
         printLine("  LIST                 - List the names of all files");
         printLine("  DELFILE <name>       - Delete a file");
+        printLine("  EXPORT <name>        - Exports a file to a .reboot");
+        printLine("  IMPORT               - Opens the file manager to grab a .reboot file");
         printLine("--------------DRAW Commands--------------");
         printLine("  DRAW <x> <y> <hex>   - Draw a block on the screen of the hex color (e.g. DRAW 50 40 #00ff66)");
         printLine("  CLS                  - Clears the screen");
@@ -343,7 +345,7 @@ printLine(" " + rawCommand);
         printLine("--------------VARIABLE Commands--------------");
         printLine("  VAR <name> <value>   - Create a variable with a value (e.g. 13 or false or 'hi')");
         printLine("  RVAR <name>          - Removes/Deletes a Variable");
-        printLine("  IF <name> (=,!=,>,>,<=,>=,*,/,%,) <value> <command> - If a Variable is (=,!=,>,<,<=,>=,*,/,%,) then run a command");
+        printLine("  IF <name> (=,!=,>,>,<=,>=) <value> <command> - If a Variable is (=,!=,>,<,<=,>=,*,/,%,) then run a command");
         printLine("  SVAR <name> <value   - Sets a Alraedy Created Variable to another value");
         printLine("--------------LOOP Commands--------------");
         printLine("  LOOP <file> <ms>     - Runs a file continuously every X milliseconds (replaces any active loop)");
@@ -972,8 +974,59 @@ printLine(" " + rawCommand);
       }
     }
     printLine("ERROR: Variable '" + name + "' not found.");
-         //UNKNOWN COMMAND
+    //EXPORT COMMAND
+    } else if (cmd.startsWith("EXPORT")) {
+    let targetName = parts[1]
+    if (!targetName) {
+    printLine("Usage: EXPORT <filename>");
+    return;
+    }
+    const foundFile = Files.find(f => f.split("|")[0] === targetName);
+    if (!foundFile) {
+    printLine("File not found: " + targetName);
+    return;
+    }
+    const fileContent = foundFile.slice(foundFile.indexOf("|") + 1);
+    const blob = new Blob([fileContent], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = targetName + ".reboot";
+    a.click();
+    URL.revokeObjectURL(url);
+    printLine("Exported " + targetName + ".reboot");
+    //IMPORT COMMAND
+    } else if (cmd.startsWith("IMPORT")) {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".reboot";
+    input.onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // Strip ".reboot" so "race.reboot" becomes "race"
+    const fileName = file.name.replace(/\.reboot$/i, "");
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const content = event.target.result;
+
+      // Update if it already exists in Files, otherwise push a new entry
+      const existingIndex = Files.findIndex(f => f.split("|")[0] === fileName);
+      if (existingIndex !== -1) {
+        Files[existingIndex] = fileName + "|" + content;
       } else {
+        Files.push(fileName + "|" + content);
+      }
+
+      printLine("Imported " + fileName);
+    };
+    reader.readAsText(file);
+  };
+
+  input.click();
+  //UNKNOWN COMMAND
+  } else {
         printLine("UNKNOWN COMMAND: " + cmd + " (Type HELP or ?)");
       }
     }
