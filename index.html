@@ -304,46 +304,59 @@ printLine(" " + rawCommand);
 
       if (cmd === "HELP" || cmd === "?") {
         printLine("Commands:");
+        printLine("--------------Simulate Commands--------------");
         printLine("  STORE <name> <size>  - Save an object in RAM (e.g. STORE player 8)");
         printLine("  MEM                  - Check RAM usage and stored objects");
-        printLine("  DRAW <x> <y> <hex>   - Draw a block on the screen of the hex color (e.g. DRAW 50 40 #00ff66)");
-        printLine("  SCREEN               - Switch to the visual screen");
-        printLine("  CLEAR                - Clear terminal text");
+        printLine("  SCLEAR               - Clear the RAM");
+        printLine("  SMM <value>          - Sets the max Storage");
+        printLine("--------------File Commands--------------");
         printLine("  BUILD <name>         - Create a file line-by-line in the terminal");
         printLine("  EXIT                 - Exits the file you are in");
         printLine("  READ <name>          - Shows the code inside a file");
         printLine("  EDIT <name>          - Append or delete lines in the terminal");
         printLine("  DELETE               - If Used While in a file it will delete the last line");
         printLine("  RUN <name>           - Runs a file with that name");
+        printLine("  WBUILD <name>        - Create a file in the full arrow-key editor");
+        printLine("  WEDIT <name>         - Edit any line in the full arrow-key editor");
+        printLine("  RENAME <oldname> <newname> - Rename a file");
+        printLine("  LIST                 - List the names of all files");
+        printLine("  DELFILE <name>       - Delete a file");
+        printLine("--------------DRAW Commands--------------");
+        printLine("  DRAW <x> <y> <hex>   - Draw a block on the screen of the hex color (e.g. DRAW 50 40 #00ff66)");
         printLine("  CLS                  - Clears the screen");
+        printLine("  FDRAW <x> <y> <hex> <width> <height> - Draw a block with that width and height (e.g. DRAW 50 40 #00ff66 5 5)");
+        printLine("--------------MATH Commands--------------");
+        printLine("  ADD <name> <value    - Adds a value to a Variable (e.g. ADD Lives 1)");
+        printLine("  SUB <name> <value>   - Subtracts a value to a Variable (e.g. SUB Lives 1)");
+        printLine("  RAND <name> <min> <max> - makes a variable become a random value between the two value");
+        printLine("  DIV <name> <value>   - Divides a Variable by a value (e.g. DIV Health 2)");
+        printLine("  MUT <name> <value>   - Multiplies a variable by a Value (e.g. MUT Health 2)");
+        printLine("--------------SCREEN Commands--------------");
+        printLine("  SCREEN               - Switch to the visual screen");
+        printLine("  DSW <value>          - Changes The Screen Width");
+        printLine("  DSH <value>          - Changes The Screen Height");
+        printLine("  DSD <width> <height> - Changes The Screen Dimensions like 160x120");
+        printLine("  PSW                  - Prints The Screen Width");
+        printLine("  PSH                  - Prints The Screen Height");
+        printLine("  PSD                  - Prints The Screen Dimensions like 160x120");
+        printLine("  PRINT <x> <y> <hex> <message> - Prints text on screen");
+        printLine("--------------VARIABLE Commands--------------");
         printLine("  VAR <name> <value>   - Create a variable with a value (e.g. 13 or false or 'hi')");
         printLine("  RVAR <name>          - Removes/Deletes a Variable");
         printLine("  IF <name> (=,!=,>,>,<=,>=) <value> <command> - If a Variable is (=,!=,>,<,<=,>=,*,/,%,) then run a command");
         printLine("  SVAR <name> <value   - Sets a Alraedy Created Variable to another value");
-        printLine("  ADD <name> <value    - Adds a value to a Variable (e.g. ADD Lives 1)");
-        printLine("  SUB <name> <value    - Subtracts a value to a Variable (e.g. SUB Lives 1)");
-        printLine("  ONKEY <key> <action> <command> - If a Key is (pressed,released,held) then run a command");
-        printLine("  LIST                 - List the names of all files");
-        printLine("  DELFILE <name>       - Delete a file");
+        printLine("--------------LOOP Commands--------------");
         printLine("  LOOP <file> <ms>     - Runs a file continuously every X milliseconds (replaces any active loop)");
         printLine("  STOP                 - Stops the active Loop");
-        printLine("  WBUILD <name>        - Create a file in the full arrow-key editor");
-        printLine("  WEDIT <name>         - Edit any line in the full arrow-key editor");
-        printLine("  RENAME <oldname> <newname> - Rename a file");
-        printLine("  // <value>           - Make a Comment");
-        printLine("  FDRAW <x> <y> <hex> <width> <height> - Draw a block with that width and height (e.g. DRAW 50 40 #00ff66 5 5)");
-        printLine("  PSW                  - Prints The Screen Width");
-        printLine("  PSH                  - Prints The Screen Height");
-        printLine("  PSD                  - Prints The Screen Dimensions like 160x120");
-        printLine("  LOG <value>          - Prints The value");
+        printLine("--------------EVENT Commands--------------");
+        printLine("  ONKEY <key> <action> <command> - If a Key is (pressed,released,held) then run a command");
         printLine("  CLEARKEYS            - Clears all keybinds");
-        printLine("  RAND <name> <min> <max> - makes a variable become a random value between the two value");
-        printLine("  PRINT <x> <y> <hex> <message> - Prints text on screen");
+        printLine("--------------MISC Commands--------------");
+        printLine("  // <value>           - Make a Comment");
+        printLine("  LOG <value>          - Prints The value");
         printLine("  BEEP <freq> <ms>     - Plays a sound (e.g. BEEP 520 80)");
-        printLine("  DSW <value>          - Changes The Screen Width");
-        printLine("  DSH <value>          - Changes The Screen Height");
-        printLine("  DSD <width> <height> - Changes The Screen Dimensions like 160x120");
         printLine("  ;                    - Separates or joins Commands on the same line if used with IF or ONKEY that command has to be first");
+        printLine("  CLEAR                - Clear terminal text");
       } 
         //STORE COMMAND
       else if (cmd === "STORE") {
@@ -902,8 +915,65 @@ printLine(" " + rawCommand);
     canvas.width = width
     canvas.height = height
     printLine("Screen Size Now:" + " " + `${canvas.width}` + "x" + `${canvas.height}`)
+    //SCLEAR COMMAND
+    } else if (cmd === "SCLEAR") {
+    usedMemory = 0
+    printLine("Used Memory Now:" + " " + `${usedMemory}`)
+    //SMM COMMAND
+    } else if (cmd === "SMM") {
+    let MaxMemory = Number(getValue(parts[1]))
+    maxMemory = MaxMemory
+    printLine("Max Memory Now:" + " " + `${maxMemory}`)
     //UNKNOWN COMMAND
-    } else {
+    } else if (cmd === "DIV") {
+    let name = parts[1];
+    let amount = Number(getValue(parts[2]));
+
+    if (!name || isNaN(amount)) {
+    printLine("ERROR: Use DIV <name> <number> (Example: DIV Health 2)");
+    return;
+    }
+
+    for (let i = 0; i < Variables.length; i++) {
+    if (Variables[i].startsWith(name + "|")) {
+    let currentVal = Number(Variables[i].split("|")[1]);
+    if (isNaN(currentVal)) {
+    printLine("ERROR: '" + name + "' is not a number.");
+    return;
+    }
+    let newVal = currentVal / amount;
+    Variables[i] = name + "|" + newVal;
+    //printLine(name + " is now " + newVal);
+    return;
+      }
+    }
+    printLine("ERROR: Variable '" + name + "' not found.");
+        //UNKNOWN COMMAND
+    } else if (cmd === "MUT") {
+    let name = parts[1];
+    let amount = Number(getValue(parts[2]));
+
+    if (!name || isNaN(amount)) {
+    printLine("ERROR: Use MUT <name> <number> (Example: Health 2)");
+    return;
+    }
+
+    for (let i = 0; i < Variables.length; i++) {
+    if (Variables[i].startsWith(name + "|")) {
+    let currentVal = Number(Variables[i].split("|")[1]);
+    if (isNaN(currentVal)) {
+    printLine("ERROR: '" + name + "' is not a number.");
+    return;
+    }
+    let newVal = currentVal * amount;
+    Variables[i] = name + "|" + newVal;
+    //printLine(name + " is now " + newVal);
+    return;
+      }
+    }
+    printLine("ERROR: Variable '" + name + "' not found.");
+         //UNKNOWN COMMAND
+      } else {
         printLine("UNKNOWN COMMAND: " + cmd + " (Type HELP or ?)");
       }
     }
