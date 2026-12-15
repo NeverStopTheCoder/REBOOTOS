@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" href="RebootOS.png">
+  <meta charset="UTF-8" />
+  <title>Reboot</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: monospace;
+    }
+
+    body {
+      background-color: #111;
+      color: #00ff66;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top bar with mode switcher */
+    #top-bar {
+      background-color: #1e1e1e;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #333;
+    }
+
+    #top-bar span {
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    button {
+      background-color: #00ff66;
+      color: #111;
+      border: none;
+      padding: 5px 10px;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    button:hover {
+      background-color: #33ff88;
+    }
+
+    /* TERMINAL VIEW */
+    #terminal-view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      overflow-y: auto;
+    }
+
+    #output {
+      flex: 1;
+      white-space: pre-wrap;
+      line-height: 1.5;
+      overflow-y: auto;
+      margin-bottom: 10px;
+    }
+
+    #input-line {
+      display: flex;
+      align-items: center;
+      border-top: 1px solid #222;
+      padding-top: 8px;
+    }
+
+    #input-line span {
+      margin-right: 8px;
+    }
+
+    #cmd-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #00ff66;
+      font-size: 16px;
+      outline: none;
+    }
+
+    /* SCREEN VIEW (Hidden at first) */
+    #screen-view {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: #050505;
+      padding: 12px;
+    }
+
+    canvas {
+      border: 2px solid #00ff66;
+      background-color: #000;
+      width: 100%;
+      max-width: 480px;
+      height: auto;
+    }
+
+    #screen-hint {
+      color: #888;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <div id="top-bar">
+    <span>REBOOT OS v0.1 © 2026 NeverStopTheCoder All rights reserved.</span>
+    <button id="toggle-btn" onclick="toggleMode()">Switch to Screen</button>
+  </div>
+
+  <!-- Terminal View -->
+  <div id="terminal-view">
+    <div id="output">REBOOT VIRTUAL TERMINAL READY.
+Type HELP or ? to see available commands.
+----------------------------------------
+</div>
+      <textarea id="file-editor" spellcheck="false" placeholder="Type your REBOOT OS code here... (Press ESC to Save & Exit)" style="display: none; width: 100%; height: 90%; box-sizing: border-box; background: #050a07; color: #00ff66; border: 1px solid #00ff66; border-radius: 6px; box-shadow: 0 0 12px rgba(0, 255, 102, 0.35); outline: none; font-family: monospace; font-size: 16px; line-height: 1.5; padding: 14px; resize: none;"></textarea>
+    <div id="input-line">
+      <span>reboot&gt;</span>
+      <input id="cmd-input" type="text" placeholder="Type a command and press Enter..." autofocus />
+    </div>
+  </div>
+
+  <!-- Screen View -->
+  <div id="screen-view">
+    <canvas id="screen" width="320" height="200"></canvas>
+    <div id="screen-hint">Click "Switch to Terminal" above to type more commands</div>
+  </div>
+
+  <script>
+    // 1. Simple Virtual Memory Variables
+    let ram = [];
+    let maxMemory = 64;
+    let usedMemory = 0;
+    let showingScreen = false;
+    let Files = [];
+    let Variables = [];
+    let KeyBinds = [];
+    let gameLoop = null;
+    let CurrentFile = "";
+    let CurrentLine = 0;
+    let CurrentCode = "";
+    let audioCtx = null;
+    //let SVV = [];
+      
+    // Grab HTML elements
+    const output = document.getElementById("output");
+    const fileEditor = document.getElementById("file-editor");
+    const cmdInput = document.getElementById("cmd-input");
+    const terminalView = document.getElementById("terminal-view");
+    const screenView = document.getElementById("screen-view");
+    const toggleBtn = document.getElementById("toggle-btn");
+    const canvas = document.getElementById("screen");
+    const ctx = canvas.getContext("2d");
+
+    //variables 
+    let inFile = false
+    let SelectedFileIndex = 0
+      
+    // 2. How Switching Between Terminal and Screen Works
+    function toggleMode() {
+      if (showingScreen === false) {
+        // Hide terminal, show screen
+        terminalView.style.display = "none";
+        screenView.style.display = "flex";
+        toggleBtn.textContent = "Switch to Terminal";
+        showingScreen = true;
+      } else {
+        // Hide screen, show terminal
+        screenView.style.display = "none";
+        terminalView.style.display = "flex";
+        toggleBtn.textContent = "Switch to Screen";
+        showingScreen = false;
+        cmdInput.focus();
+      }
+    }
+
+    // Helper function to print text to the terminal
+    function printLine(text) {
+    if (CurrentLine > 0 && String(text).startsWith("ERROR")) { 
+    text = "[" + CurrentFile + " Line " + CurrentLine + "] " + text + " | Line was: " + CurrentCode; 
+    }
+      output.textContent += text + "\n";
+      output.scrollTop = output.scrollHeight;
+    }
+    /*
+    function logLine(text) {
+      output.textContent += text + "\n";
+      output.scrollTop = output.scrollHeight - output.scrollHeight;
+    }
+    */
+    //Helper function to get Values
+function getValue(input) {
+    if (input === undefined || input === null) return "";
+    input = String(input);
+    if ((input.startsWith("'") && input.endsWith("'") && input.length >= 2) ||
+      (input.startsWith('"') && input.endsWith('"') && input.length >= 2)) {
+    return input.slice(1, -1);
+  }
+    if (input.includes("+")) {
+  let mathParts = input.split("+");
+  return Number(getValue(mathParts[0])) + Number(getValue(mathParts[1]));
+}
+if (input.includes("-") && !input.startsWith("-")) {
+  let mathParts = input.split("-");
+  return Number(getValue(mathParts[0])) - Number(getValue(mathParts[1]));
+} 
+if (input.includes("/")) {
+  let mathParts = input.split("/");
+  return Number(getValue(mathParts[0])) / Number(getValue(mathParts[1]));
+}
+if (input.includes("%") && !input.startsWith("%")) {
+  let mathParts = input.split("%");
+  return Number(getValue(mathParts[0])) % Number(getValue(mathParts[1]));
+}
+if (input.includes("*")) {
+  let mathParts = input.split("*");
+  return Number(getValue(mathParts[0])) * Number(getValue(mathParts[1]));
+}
+  for (let i = 0; i < Variables.length; i++) {
+    let vParts = Variables[i].split("|");
+    if (vParts[0] === input) {
+      return vParts[1];
+    }
+  }
+  return input;
+}
+
+    //DELETE FUNCTION
+    function deleteLine() { 
+    let lines = output.textContent.split("\n"); 
+    lines.pop(); 
+    lines.pop(); 
+    output.textContent = lines.join("\n") + "\n"; 
+    }
+      
+    // 3. Listen for the Enter key in the command box
+    cmdInput.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        if (inFile == false) {
+        let rawCommand = cmdInput.value.trim();
+        cmdInput.value = "";
+
+        if (rawCommand === "") return;
+
+        printLine("reboot> " + rawCommand);
+        runCommand(rawCommand);
+
+        //in a file if
+        } else if (inFile == true) {
+        let rawCommand = cmdInput.value.trim();
+        cmdInput.value = "";
+
+        if (rawCommand === "") return;
+            
+        if (rawCommand.toUpperCase() === "EXIT") { 
+        inFile = false; 
+        printLine("Exited file."); 
+        runCommand('CLEAR')
+        //alert(Files[SelectedFileIndex])
+        return; 
+        } else if (rawCommand.toUpperCase() === "DELETE") {
+        if (Files[SelectedFileIndex].endsWith("|")) { return; }
+        deleteLine();
+        let fileParts = Files[SelectedFileIndex].split("|");
+        let codeLines = fileParts[1].split("\n");
+        codeLines.pop();
+        Files[SelectedFileIndex] = fileParts[0] + "|" + codeLines.join("\n");
+        return;
+        }
+         
+        Files[SelectedFileIndex] += (Files[SelectedFileIndex].endsWith("|") ? "" : "\n") + rawCommand;
+printLine(" " + rawCommand);
+        }
+      }
+    });
+
+    // 4. Run Your Custom Assembly-Style Commands
+     function runCommand(commandText) {
+      // Split the typed command by spaces into an array of words
+      let upper = commandText.trim().toUpperCase();
+      if (commandText.includes(";") && !upper.startsWith("IF ") && !upper.startsWith("ONKEY ")) {
+      let subCommands = commandText.split(";");
+      for (let i = 0; i < subCommands.length; i++) {
+      runCommand(subCommands[i].trim());
+      }
+      return;
+      }
+      let parts = commandText.split(" ");
+      let cmd = parts[0].toUpperCase();
+
+      if (cmd === "HELP" || cmd === "?") {
+        printLine("Commands:");
+        printLine("  STORE <name> <size>  - Save an object in RAM (e.g. STORE player 8)");
+        printLine("  MEM                  - Check RAM usage and stored objects");
+        printLine("  DRAW <x> <y> <hex>   - Draw a block on the screen of the hex color (e.g. DRAW 50 40 #00ff66)");
+        printLine("  SCREEN               - Switch to the visual screen");
+        printLine("  CLEAR                - Clear terminal text");
+        printLine("  BUILD <name>         - Create a file line-by-line in the terminal");
+        printLine("  EXIT                 - Exits the file you are in");
+        printLine("  READ <name>          - Shows the code inside a file");
+        printLine("  EDIT <name>          - Append or delete lines in the terminal");
+        printLine("  DELETE               - If Used While in a file it will delete the last line");
+        printLine("  RUN <name>           - Runs a file with that name");
+        printLine("  CLS                  - Clears the screen");
+        printLine("  VAR <name> <value>   - Create a variable with a value (e.g. 13 or false or 'hi')");
+        printLine("  RVAR <name>          - Removes/Deletes a Variable");
+        printLine("  IF <name> (=,!=,>,>,<=,>=) <value> <command> - If a Variable is (=,!=,>,<,<=,>=,*,/,%,) then run a command");
+        printLine("  SVAR <name> <value   - Sets a Alraedy Created Variable to another value");
+        printLine("  ADD <name> <value    - Adds a value to a Variable (e.g. ADD Lives 1)");
+        printLine("  SUB <name> <value    - Subtracts a value to a Variable (e.g. SUB Lives 1)");
+        printLine("  ONKEY <key> <action> <command> - If a Key is (pressed,released,held) then run a command");
+        printLine("  LIST                 - List the names of all files");
+        printLine("  DELFILE <name>       - Delete a file");
+        printLine("  LOOP <file> <ms>     - Runs a file continuously every X milliseconds (replaces any active loop)");
+        printLine("  STOP                 - Stops the active Loop");
+        printLine("  WBUILD <name>        - Create a file in the full arrow-key editor");
+        printLine("  WEDIT <name>         - Edit any line in the full arrow-key editor");
+        printLine("  RENAME <oldname> <newname> - Rename a file");
+        printLine("  // <value>           - Make a Comment");
+        printLine("  FDRAW <x> <y> <hex> <width> <height> - Draw a block with that width and height (e.g. DRAW 50 40 #00ff66 5 5)");
+        printLine("  PSW                  - Prints The Screen Width");
+        printLine("  PSH                  - Prints The Screen Height");
+        printLine("  PSD                  - Prints The Screen Dimensions like 160x120");
+        printLine("  LOG <value>          - Prints The value");
+        printLine("  CLEARKEYS            - Clears all keybinds");
+        printLine("  RAND <name> <min> <max> - makes a variable become a random value between the two value");
+        printLine("  PRINT <x> <y> <hex> <message> - Prints text on screen");
+        printLine("  BEEP <freq> <ms>     - Plays a sound (e.g. BEEP 520 80)");
+        printLine("  DSW <value>          - Changes The Screen Width");
+        printLine("  DSH <value>          - Changes The Screen Height");
+        printLine("  DSD <width> <height> - Changes The Screen Dimensions like 160x120");
+        printLine("  ;                    - Separates or joins Commands on the same line if used with IF or ONKEY that command has to be first");
+      } 
+        //STORE COMMAND
+      else if (cmd === "STORE") {
+        let name = parts[1];
+        let size = Number(parts[2]);
+
+        if (!name || isNaN(size) || size <= 0) {
+          printLine("ERROR: Use STORE <name> <size> (Example: STORE box 10)");
+          return;
+        }
+
+        if (usedMemory + size > maxMemory) {
+          printLine("OUT OF MEMORY! Need " + size + " slots, only " + (maxMemory - usedMemory) + " free.");
+          return;
+        }
+
+        ram.push({ name: name, size: size });
+        usedMemory = usedMemory + size;
+        printLine("STORED '" + name + "' (" + size + " slots). RAM: " + usedMemory + "/" + maxMemory);
+      } 
+      else if (cmd === "MEM") {
+        printLine("RAM USED: " + usedMemory + " / " + maxMemory + " slots");
+        if (ram.length === 0) {
+          printLine("  (RAM is empty)");
+        } else {
+          for (let i = 0; i < ram.length; i++) {
+            printLine("  [" + i + "] " + ram[i].name + " (" + ram[i].size + " slots)");
+          }
+        }
+      } 
+        //DRAW COMMAND
+      else if (cmd === "DRAW") {
+        let x = Number(getValue(parts[1]));
+        let y = Number(getValue(parts[2]));
+        let hex = getValue(parts[3]);
+          
+        if (isNaN(x) || isNaN(y) || !hex) {
+          printLine("ERROR: Use DRAW <x> <y> <hex> (Example: DRAW 100 80 #00ff66)");
+          return;
+        }
+
+        ctx.fillStyle = hex;
+        ctx.fillRect(x, y, 20, 20);
+        //printLine("DREW block at (" + x + ", " + y + ", hex: " + hex + "). Switching to screen...");
+        if (showingScreen === false && gameLoop === null) { 
+            toggleMode(); 
+        }
+      } 
+        //SCREEN COMMAND
+      else if (cmd === "SCREEN") {
+        toggleMode();
+      } 
+        //CLEAR COMMAND
+      else if (cmd === "CLEAR") {
+        output.textContent = "";
+        //BUILD COMMAND
+      } else if (cmd === "BUILD") {
+        let name = parts[1];
+        if (!name) {
+          printLine("ERROR: Use BUILD <name> (Example: BUILD MyFile)");
+          return;
+        }
+        for (let i = 0; i < Files.length; i++) { 
+        if (Files[i].startsWith(name + "|")) { 
+        printLine("ERROR: A File With That Name Already Exists"); return; 
+        } 
+        }
+        inFile = true
+        runCommand('CLEAR');
+        Files.push(`${name}` + '|' + '')
+        SelectedFileIndex = Files.length - 1
+        //printLine(`${Files[SelectedFileIndex]}`);
+        printLine('       ' + 'Inside File:' + ' ' + `${name}`)
+        printLine('----------------------------------------')
+        printLine(`Entered` + ' ' + 'File:' + ' ' + `${name}` + '   - Type EXIT to exit the file you are in');
+        printLine('Anything you type while in a file gets added to the file on the next line');
+        printLine('----------------------------------------')
+        //READ COMMAND
+      } else if (cmd === "READ") {
+        let name = parts[1];
+        if (!name) {
+          printLine("ERROR: Use READ <name> (Example: READ MyFile)");
+          return;
+        }
+        let foundFile = "";
+        for (let i = 0; i < Files.length; i++) { 
+        if (Files[i].startsWith(name + "|")) { 
+        foundFile = Files[i]; break; 
+        } 
+        }
+        if (foundFile === "") { printLine("ERROR: File not found."); return; }
+        let Commands = foundFile.split("|")[1].split("\n");
+        printLine('----------------' + `${name}` + '----------------')
+        for (let i = 0; i < Commands.length; i++) {
+        printLine(Commands[i])
+        }
+        printLine('----------------' + `${name}` + '----------------')
+        //EDIT COMMAND
+      } else if (cmd === "EDIT") {
+        let name = parts[1];
+        let FileParts = ""
+        let FileCode = ""
+        if (!name) {
+          printLine("ERROR: Use EDIT <name> (Example: EDIT MyFile)");
+          return;
+        }
+        SelectedFileIndex = -1;
+        for (let i = 0; i < Files.length; i++) { 
+        if (Files[i].startsWith(name + "|")) { 
+        SelectedFileIndex = i; 
+        break; 
+        } 
+        }
+        if (SelectedFileIndex === -1) { 
+        printLine("ERROR: File not found."); 
+        return; 
+        }
+        inFile = true;
+        runCommand('CLEAR');
+        FileParts = Files[SelectedFileIndex].split("|");
+        FileCode = FileParts[1].split("\n");
+        //printLine(`${Files[SelectedFileIndex]}`);
+        printLine('       ' + 'Inside File:' + ' ' + `${name}`)
+        printLine('----------------------------------------')
+        printLine(`Entered` + ' ' + 'File:' + ' ' + `${name}` + '   - Type EXIT to exit the file you are in');
+        printLine('Anything you type while in a file gets added to the file on the next line');
+        printLine('----------------------------------------')
+        for (let i = 0; i < FileCode.length; i++) {
+        printLine(' ' + FileCode[i])
+        }
+        //RUN COMMAND
+      } else if (cmd === "RUN") {
+        let name = parts[1];
+        if (!name) {
+          printLine("ERROR: Use RUN <name> (Example: RUN MyFile)");
+          return;
+        }
+        let foundFile = "";
+        for (let i = 0; i < Files.length; i++) { 
+        if (Files[i].startsWith(name + "|")) { 
+        foundFile = Files[i]; break; 
+        } 
+        }
+        if (foundFile === "") { printLine("ERROR: File not found."); return; }
+        let Commands = foundFile.split("|")[1].split("\n");
+        CurrentFile = name
+        if (showingScreen === false && gameLoop === null) { 
+        runCommand("SCREEN"); 
+        }
+        for (let i = 0; i < Commands.length; i++) {
+        if (Commands[i].trim() === "" || Commands[i].startsWith("//")) {
+            Commands[i] = Commands[i].trim()
+            continue; 
+        }
+        CurrentLine = i + 1
+        CurrentCode = Commands[i];
+        runCommand(Commands[i])
+        }
+        CurrentFile = "";
+        CurrentLine = 0;
+        CurrentCode = "";
+        //CLS COMMAND
+      } else if (cmd === "CLS") {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        //VARIABLE COMMAND
+      } else if (cmd === "VAR") {
+        let name = parts[1];
+        let value = getValue(parts[2]);
+        if (!name || value === undefined || value === "") {
+        printLine("ERROR: Use VAR <name> <value> (Example: VAR Lives 13)");
+        return;
+        }
+        for (let i = 0; i < Variables.length; i++) { 
+        if (Variables[i].startsWith(name + "|")) { 
+        printLine("ERROR: A Variable With That Name Already Exists"); return; 
+        } 
+        }
+        Variables.push(`${name}` + '|' + `${value}`)
+        //alert(Variables)
+        //REMOVE VARIABLE COMMAND
+      } else if (cmd === "RVAR") {
+        let name = parts[1];
+        if (!name) {
+        printLine("ERROR: Use RVAR <name> (Example: RVAR Lives)");
+        return;
+        }
+        for (let i = 0; i < Variables.length; i++) { 
+        if (Variables[i].startsWith(name + "|")) { 
+        Variables.splice(i,1); return; 
+        } 
+        }
+        //alert(Variables)
+        //IF Eqaul COMMAND
+      } else if (cmd === "IF") {
+        let name = parts[1];
+        let operator = parts[2];
+        let value = parts[3];
+        let Command = parts.slice(4).join(" ");
+        if (!name || !value || !operator || !Command) {
+        printLine("ERROR: Use IF <name> (=,!=,>,>,<=,>=,*,/,%,) <value> <command> (Example: IF = Lives 13 DRAW 10 10 #FFFFFF)");
+        return;
+        }
+        let varValue = getValue(name);
+        let compareValue = getValue(value);
+        let passed = false;
+        if (operator === "=") {
+        if (varValue == compareValue) { 
+        passed = true; 
+        }
+        } else if (operator === "!=") {
+        if (varValue != compareValue) { 
+        passed = true; 
+        }
+        } else if (operator === ">") {
+        if (Number(varValue) > Number(compareValue)) { 
+        passed = true; 
+        }
+        } else if (operator === "<") {
+        if (Number(varValue) < Number(compareValue)) { 
+        passed = true; 
+        }
+        } else if (operator === ">=") {
+        if (Number(varValue) >= Number(compareValue)) { 
+        passed = true; 
+        }
+        } else if (operator === "<=") {
+        if (Number(varValue) <= Number(compareValue)) { 
+        passed = true;  
+        }
+        } else if (operator === "*") {
+        if (Number(varValue) * Number(compareValue)) { 
+        passed = true; 
+        }
+        } else if (operator === "/") {
+        if (Number(varValue) / Number(compareValue)) { 
+        passed = true; 
+        }
+        } else if (operator === "%") {
+        if (Number(varValue) % Number(compareValue)) { 
+        passed = true;  
+        }
+        } else {
+        printLine("ERROR: Invalid operator. Use =, !=, >, <, >=, <=, *, /, or %");
+        return;
+        }
+        if (passed === true) {
+        runCommand(Command);
+        }
+        return;
+        //SVAR COMMAND
+      } else if (cmd === "SVAR") {
+        let name = parts[1];
+        let value = getValue(parts[2]);
+        if (!name || value === undefined || value === "") {
+        printLine("ERROR: Use SVAR <name> <value> (Example: SVAR Lives 23)");
+        return;
+        }
+        for (let i = 0; i < Variables.length; i++) { 
+        if (Variables[i].startsWith(name + "|")) { 
+        Variables[i] = `${name}` + '|' + `${value}`
+        } 
+        }
+        //alert(Variables)
+        //ADD COMMAND
+      } else if (cmd === "ADD") {
+        let name = parts[1];
+        let amount = Number(getValue(parts[2]));
+
+        if (!name || isNaN(amount)) {
+        printLine("ERROR: Use ADD <name> <number> (Example: ADD x 20)");
+        return;
+        }
+
+        for (let i = 0; i < Variables.length; i++) {
+        if (Variables[i].startsWith(name + "|")) {
+        let currentVal = Number(Variables[i].split("|")[1]);
+        if (isNaN(currentVal)) {
+        printLine("ERROR: '" + name + "' is not a number.");
+        return;
+        }
+        let newVal = currentVal + amount;
+        Variables[i] = name + "|" + newVal;
+        //printLine(name + " is now " + newVal);
+        return;
+      }
+    }
+    printLine("ERROR: Variable '" + name + "' not found.");
+        //SUB COMMAND
+      } else if (cmd === "SUB") {
+        let name = parts[1];
+        let amount = Number(getValue(parts[2]));
+
+        if (!name || isNaN(amount)) {
+        printLine("ERROR: Use SUB <name> <number> (Example: SUB x 20)");
+        return;
+        }
+
+        for (let i = 0; i < Variables.length; i++) {
+        if (Variables[i].startsWith(name + "|")) {
+        let currentVal = Number(Variables[i].split("|")[1]);
+        if (isNaN(currentVal)) {
+        printLine("ERROR: '" + name + "' is not a number.");
+        return;
+        }
+        let newVal = currentVal - amount;
+        Variables[i] = name + "|" + newVal;
+        //printLine(name + " is now " + newVal);
+        return;
+      }
+    }
+    printLine("ERROR: Variable '" + name + "' not found.");
+        //KEY COMMAND
+      } else if (cmd === "ONKEY") {
+        let key = parts[1];
+        let action = parts[2];
+        let Command = parts.slice(3).join(" ");
+        if (!key || !action || !Command) {
+        printLine("ERROR: Use ONKEY <key> <action> <command> - If a Key is (pressed,released,held) then run a command");
+        return;
+        }
+        action = action.toLowerCase();
+        if (action !== "pressed" && action !== "released" && action !== "held") {
+        printLine("ERROR: UNKNOWN action use pressed,released or held");
+        return;
+        }
+        KeyBinds.push(key + "|" + action + "|" + Command)
+        printLine("Bound " + key + " (" + action + ") -> " + Command);
+        //LIST COMMAND
+      } else if (cmd === "LIST") {
+        let FileParts = 0
+        if (Files.length === 0) { 
+        printLine("No files saved."); 
+        return; 
+        }
+        for (let i = 0; i < Files.length; i++) {
+        FileParts = Files[i].split("|")
+        printLine(" - " + FileParts);
+        }
+
+        //DELFILE  COMMAND
+      } else if (cmd === "DELFILE") {
+        let name = parts[1];
+        if (!name) {
+        printLine("ERROR: Use DELFILE <name> (Example: DELFILE MyFile)");
+        return;
+        }
+        for (let i = 0; i < Files.length; i++) { 
+        if (Files[i].startsWith(name + "|")) { 
+        Files.splice(i,1); return; 
+        } 
+        }
+        //LOOP COMMAND
+      } else if (cmd === "LOOP") {
+        let file = parts[1];
+        let ms = Number(getValue(parts[2]));
+        if (!file || isNaN(ms) || ms <= 0) {
+        printLine("ERROR: Use LOOP <file> <ms> (Example: LOOP Gravity 1000)");
+        return;
+        }
+        for (let i = 0; i < Files.length; i++) { 
+        if (Files[i].startsWith(file + "|")) { 
+        clearInterval(gameLoop);
+        gameLoop = setInterval(function () { runCommand("RUN " + file); }, ms);
+        printLine("Looping " + file + " every " + ms + "ms");
+        return;
+        } 
+        }
+        printLine("ERROR: File '" + file + "' not found.");
+        //STOP COMMAND
+      } else if (cmd === "STOP") {
+        clearInterval(gameLoop);
+        gameLoop = null;
+        printLine("Stopped loop.");
+        //WBUILD COMMAND
+      } else if (cmd === "WBUILD") {
+      let name = parts[1];
+      if (!name) {
+        printLine("ERROR: Use WBUILD <name> (Example: WBUILD MyFile)");
+        return;
+      }
+      for (let i = 0; i < Files.length; i++) {
+        if (Files[i].startsWith(name + "|")) {
+          printLine("ERROR: A File With That Name Already Exists");
+          return;
+        }
+      }
+      runCommand("CLEAR");
+      Files.push(name + "|");
+      SelectedFileIndex = Files.length - 1;
+    
+      printLine("Window Editor: " + name + " (Press ESC to Save & Exit)");
+      output.style.display = "none";
+      cmdInput.style.display = "none";
+      fileEditor.value = "";
+      fileEditor.style.display = "block";
+      fileEditor.focus();
+    } 
+    else if (cmd === "WEDIT") {
+      let name = parts[1];
+      if (!name) {
+        printLine("ERROR: Use WEDIT <name> (Example: WEDIT MyFile)");
+        return;
+      }
+      SelectedFileIndex = -1;
+      for (let i = 0; i < Files.length; i++) {
+        if (Files[i].startsWith(name + "|")) {
+          SelectedFileIndex = i;
+          break;
+        }
+      }
+      if (SelectedFileIndex === -1) {
+        printLine("ERROR: File not found.");
+        return;
+      }
+      runCommand("CLEAR");
+      let fileParts = Files[SelectedFileIndex].split("|");
+      printLine("Window Editor: " + name + " (Press ESC to Save & Exit)");
+      output.style.display = "none";
+      cmdInput.style.display = "none";
+      fileEditor.value = fileParts[1];
+      fileEditor.style.display = "block";
+      fileEditor.focus();
+    } else if (cmd === "RENAME") {
+    let oldname = parts[1];
+    let newname = parts[2];
+    let CurrentName = ""
+    if (!oldname || !newname) {
+    printLine("ERROR: Use RENAME <oldname> <newname> (Example: RENAME MyFile MyFileNew)");
+    return;
+    }
+    for (let i = 0; i < Files.length; i++) { 
+    if (Files[i].startsWith(oldname + "|")) { 
+    CurrentName = Files[i].split("|")
+    Files[i] = newname + "|" + CurrentName[1];
+    printLine("Updated " + oldname + " to " + newname);
+    return;
+    } 
+    }
+    printLine("ERROR: File '" + oldname + "' not found.");
+    //SPCAE COMMAND
+    } else if (cmd === "") {
+
+    //COMMENT COMMAND
+    } else if (cmd === "//" || cmd.startsWith("//")) {
+    let comment = parts[1];
+    comment = comment.trim()
+    //FDRAW COMMAND
+    } else if (cmd === "FDRAW") {
+    let x = Number(getValue(parts[1]));
+    let y = Number(getValue(parts[2]));
+    let hex = getValue(parts[3]);
+    let width = Number(getValue(parts[4]));
+    let height = Number(getValue(parts[5]));
+        if (isNaN(x) || isNaN(y) || !hex || isNaN(width) || isNaN(height)) {
+          printLine("ERROR: Use FDRAW <x> <y> <hex> <width> <height> (Example: FDRAW 100 80 #00ff66 5 5)");
+          return;
+        }
+
+        ctx.fillStyle = hex;
+        ctx.fillRect(x, y, width, height);
+        //printLine("DREW block at (" + x + ", " + y + ", hex: " + hex + "). Switching to screen...");
+        if (showingScreen === false && gameLoop === null) { 
+            toggleMode(); 
+        }
+    //PSW COMMAND
+    } else if (cmd === "PSW") {
+    printLine("Screen Width:" + " " + `${canvas.width}`)
+    //PSH COMMAND
+    } else if (cmd === "PSH") {
+    printLine("Screen Height:" + " " + `${canvas.height}`)
+    //PSD COMMAND
+    } else if (cmd === "PSD") {
+    printLine("Screen Size:" + " " + `${canvas.width}` + "x" + `${canvas.height}`)
+    //LOG COMMAND
+    } else if (cmd === "LOG") {
+    let value = getValue(parts.slice(1).join(" "));
+    printLine(`${value}`)
+    //CLEARKEYS COMMAND
+    } else if (cmd === "CLEARKEYS") {
+    keybinds = [];
+    //alert(keybinds)
+    //RANDOM COMMAND
+    } else if (cmd === "RAND") {
+    let name = parts[1]
+    let min = Number(getValue(parts[2]))
+    let max = Number(getValue(parts[3]))
+    let result = Math.floor(Math.random() * (max - min + 1)) + min;
+    if (!name || isNaN(min) || isNaN(max)) { 
+    printLine("ERROR: Use RAND <var> <min> <max> (Example: RAND x 1 10)"); 
+    return; 
+    }
+    for (let i = 0; i < Variables.length; i++) {
+    if (Variables[i].startsWith(name + "|")) {
+    let currentVal = Number(Variables[i].split("|")[1]);
+    if (isNaN(currentVal)) {
+    printLine("ERROR: '" + name + "' is not a number.");
+    return;
+    }
+    let newVal = result
+    Variables[i] = name + "|" + newVal;
+    //printLine(name + " is now " + newVal);
+    return;
+    }
+    }
+    printLine("ERROR: Variable '" + name + "' not found.");
+    //PRINT COMMAND
+    } else if (cmd === "PRINT") {
+    let x = Number(getValue(parts[1]))
+    let y = Number(getValue(parts[2]))
+    let hex = getValue(parts[3])
+    let text = getValue(parts.slice(4).join(" "))
+    if (isNaN(x) || isNaN(y) || !hex || text === undefined || text === "") {
+    printLine("ERROR: Use PRINT <x> <y> <hex> <message> (Example: PRINT 100 80 #00ff66 HELLO WORLD)");
+    return;
+    }
+    ctx.fillStyle = hex
+    ctx.font = "14px monospace"
+    ctx.fillText(text, x, y)
+    //BEEP COMMAND
+    } else if (cmd === "BEEP") {
+    let freq = Number(getValue(parts[1]))
+    let ms = Number(getValue(parts[2]))
+    if (isNaN(freq) || isNaN(ms) || freq <= 0 || ms <= 0) {
+    printLine("ERROR: Use BEEP <freq> <ms> (Example: BEEP 520 80)");
+    return;
+    }
+    if (!audioCtx) { 
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)(); 
+    }
+    if (audioCtx.state === "suspended") { 
+    audioCtx.resume(); 
+    }
+    let osc = audioCtx.createOscillator();
+    osc.type = "square";
+    osc.frequency.value = freq;
+    let gain = audioCtx.createGain();
+    gain.gain.value = 0.1
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + ms / 1000);
+    //DSW COMMAND
+    } else if (cmd === "DSW") {
+    let width = Number(getValue(parts[1]))
+    canvas.width = width
+    printLine("Screen Width Now:" + " " + `${canvas.width}`)
+    //DSH COMMAND
+    } else if (cmd === "DSH") {
+    let height = Number(getValue(parts[1]))
+    canvas.height = height
+    printLine("Screen Height Now:" + " " + `${canvas.height}`)
+    //DSD COMMAND
+    } else if (cmd === "DSD") {
+    let width = Number(getValue(parts[1]))
+    let height = Number(getValue(parts[2]))
+    canvas.width = width
+    canvas.height = height
+    printLine("Screen Size Now:" + " " + `${canvas.width}` + "x" + `${canvas.height}`)
+    //UNKNOWN COMMAND
+    } else {
+        printLine("UNKNOWN COMMAND: " + cmd + " (Type HELP or ?)");
+      }
+    }
+      
+    document.addEventListener("keydown", function (event) {
+    if (showingScreen === false) return;
+    event.preventDefault();
+    let BindParts = 0
+    for (let i = 0; i < KeyBinds.length; i++) { 
+    BindParts = KeyBinds[i].split("|")
+    if (BindParts[0].toLowerCase() === event.key.toLowerCase()) {
+    if (BindParts[1] === "pressed" && event.repeat === false || BindParts[1] === "held") {
+        runCommand(BindParts[2])
+    }
+    }
+    }
+     });
+    document.addEventListener("keyup", function (event) {
+    if (showingScreen === false) return;
+    let BindParts = 0
+    for (let i = 0; i < KeyBinds.length; i++) { 
+    BindParts = KeyBinds[i].split("|")
+    if (BindParts[0].toLowerCase() === event.key.toLowerCase()) {
+    if (BindParts[1] === "released") {
+        runCommand(BindParts[2])
+    }
+    }
+    }
+     });
+      fileEditor.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        let fileName = Files[SelectedFileIndex].split("|")[0];
+        Files[SelectedFileIndex] = fileName + "|" + fileEditor.value;
+    
+        fileEditor.style.display = "none";
+        output.style.display = "block";
+        cmdInput.style.display = "block";
+        runCommand("CLEAR");
+        printLine("Saved file: " + fileName);
+        printLine("REBOOT VIRTUAL TERMINAL READY.")
+        printLine("Type HELP or ? to see available commands.")
+        printLine("----------------------------------------")
+        cmdInput.focus();
+      }
+    });
+
+  </script>
+
+</body>
+</html>
