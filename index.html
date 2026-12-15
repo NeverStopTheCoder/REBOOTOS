@@ -328,6 +328,7 @@ printLine(" " + rawCommand);
         printLine("  DRAW <x> <y> <hex>   - Draw a block on the screen of the hex color (e.g. DRAW 50 40 #00ff66)");
         printLine("  CLS                  - Clears the screen");
         printLine("  FDRAW <x> <y> <hex> <width> <height> - Draw a block with that width and height (e.g. DRAW 50 40 #00ff66 5 5)");
+        printLine("  SBG <hex>            - Changes The Background Color");
         printLine("--------------MATH Commands--------------");
         printLine("  ADD <name> <value    - Adds a value to a Variable (e.g. ADD Lives 1)");
         printLine("  SUB <name> <value>   - Subtracts a value to a Variable (e.g. SUB Lives 1)");
@@ -358,6 +359,7 @@ printLine(" " + rawCommand);
         printLine("  // <value>           - Make a Comment");
         printLine("  LOG <value>          - Prints The value");
         printLine("  BEEP <freq> <ms>     - Plays a sound (e.g. BEEP 520 80)");
+        printLine("  WAIT <ms> <command>  - WAIT X ms until you run this commnad (e.g. WAIT 2000 BEEP 520 80)");
         printLine("  ;                    - Separates or joins Commands on the same line if used with IF or ONKEY that command has to be first");
         printLine("  CLEAR                - Clear terminal text");
       } 
@@ -1034,6 +1036,23 @@ printLine(" " + rawCommand);
   };
 
   input.click();
+  //SBG COMMAND
+  } else if (cmd === "SBG") {
+    let hex = getValue(parts[1])
+    ctx.fillStyle = hex;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    printLine("Set Background Color To " + hex);
+  //WAIT COMMAND
+  } else if (cmd === "WAIT") {
+    let ms = Number(getValue(parts[1]));
+    let Command = parts.slice(2).join(" ");
+    if (isNaN(ms) || ms < 0 || !Command) {
+    printLine("ERROR: Use WAIT <ms> <command> (Example: WAIT 500 BEEP 880 100)");
+    return;
+    }
+    setTimeout(() => {
+    runCommand(Command)
+    }, ms);
   //UNKNOWN COMMAND
   } else {
         printLine("UNKNOWN COMMAND: " + cmd + " (Type HELP or ?)");
