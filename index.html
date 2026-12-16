@@ -783,7 +783,7 @@ printLine(" " + rawCommand);
         gameLoop = setInterval(function () { 
         for (let j = 0; j < KeyBinds.length; j++) {
         let b = KeyBinds[j].split("|");
-        if (b[1] === "held" && KeysDown.includes(b[0].toLowerCase())) {
+        if (b[1] === "held" && (KeysDown.includes(b[0].toLowerCase()) || (b[0].toLowerCase() === "any" && KeysDown.length > 0))) {
         runCommand(b[2]);
         }
         }
@@ -1176,7 +1176,7 @@ printLine(" " + rawCommand);
     let BindParts = 0
     for (let i = 0; i < KeyBinds.length; i++) { 
     BindParts = KeyBinds[i].split("|")
-    if (BindParts[0].toLowerCase() === event.key.toLowerCase()) {
+    if (BindParts[0].toLowerCase() === event.key.toLowerCase() || BindParts[0].toLowerCase() === "any") {
     if (BindParts[1] === "pressed" && event.repeat === false) {
         runCommand(BindParts[2])
     }
@@ -1190,7 +1190,7 @@ printLine(" " + rawCommand);
     let BindParts = 0
     for (let i = 0; i < KeyBinds.length; i++) { 
     BindParts = KeyBinds[i].split("|")
-    if (BindParts[0].toLowerCase() === event.key.toLowerCase()) {
+    if (BindParts[0].toLowerCase() === event.key.toLowerCase() || BindParts[0].toLowerCase() === "any") {
     if (BindParts[1] === "released") {
         runCommand(BindParts[2])
     }
