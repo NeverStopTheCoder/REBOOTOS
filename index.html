@@ -383,6 +383,7 @@ printLine(" " + rawCommand);
         printLine("  RAND <name> <min> <max> - makes a variable become a random value between the two value");
         printLine("  DIV <name> <value>   - Divides a Variable by a value (e.g. DIV Health 2)");
         printLine("  MUT <name> <value>   - Multiplies a variable by a Value (e.g. MUT Health 2)");
+        printLine("  MOD <name> <value>   - Gets the Remainder of a variable (e.g. MOD Health 2)");
         printLine("--------------SCREEN Commands--------------");
         printLine("  SCREEN               - Switch to the visual screen");
         printLine("  DSW <value>          - Changes The Screen Width");
@@ -407,10 +408,11 @@ printLine(" " + rawCommand);
         printLine("  NKBD                 - Disables and hides the on-screen keyboard");
         printLine("--------------MISC Commands--------------");
         printLine("  // <value>           - Make a Comment");
-        printLine("  LOG <value>          - Prints The value");
         printLine("  BEEP <freq> <ms>     - Plays a sound (e.g. BEEP 520 80)");
         printLine("  WAIT <ms> <command>  - WAIT X ms until you run this commnad (e.g. WAIT 2000 BEEP 520 80)");
         printLine("  ;                    - Separates or joins Commands on the same line if used with IF or ONKEY that command has to be first");
+        printLine("--------------TERMINAL Commands--------------");
+        printLine("  LOG <value>          - Prints The value");
         printLine("  CLEAR                - Clear terminal text");
       } 
         //STORE COMMAND
@@ -1012,7 +1014,7 @@ printLine(" " + rawCommand);
       }
     }
     printLine("ERROR: Variable '" + name + "' not found.");
-        //UNKNOWN COMMAND
+        //MULTIPLIE COMMAND
     } else if (cmd === "MUT") {
     let name = parts[1];
     let amount = Number(getValue(parts[2]));
@@ -1118,8 +1120,32 @@ printLine(" " + rawCommand);
   } else if (cmd === "NKBD") {
   ShowingFakeKeyBoard = false;
   kbdDiv.style.display = "none";
-  //UNKNOWN COMMAND
-  } else {
+  //MOD COMMAND
+  } else if (cmd === "MOD") {
+  let name = parts[1];
+  let amount = Number(getValue(parts[2]));
+
+  if (!name || isNaN(amount)) {
+  printLine("ERROR: Use MOD <name> <number> (Example: MOD Health 2)");
+  return;
+  }
+
+  for (let i = 0; i < Variables.length; i++) {
+  if (Variables[i].startsWith(name + "|")) {
+  let currentVal = Number(Variables[i].split("|")[1]);
+  if (isNaN(currentVal)) {
+  printLine("ERROR: '" + name + "' is not a number.");
+  return;
+  }
+  let newVal = currentVal % amount;
+  Variables[i] = name + "|" + newVal;
+  //printLine(name + " is now " + newVal);
+  return;
+    }
+}
+    printLine("ERROR: Variable '" + name + "' not found.");
+        //UNKNOWN COMMAND
+    } else {
     printLine("UNKNOWN COMMAND: " + cmd + " (Type HELP or ?)");
     }
 }
