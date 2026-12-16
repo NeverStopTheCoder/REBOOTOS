@@ -110,6 +110,39 @@
       margin-top: 8px;
       font-size: 13px;
     }
+      
+    #virtualKbd {
+    display: none;
+    position: fixed;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: transparent;
+    border: 2px solid #00ff66;
+    padding: 1px;
+    z-index: 9999;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  .kbd-row {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+  .kbd-btn {
+    background: transparent;
+    color: #00ff66;
+    border: 1px solid #00ff66;
+    padding: 1px 10px;
+    font-family: monospace;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .kbd-btn:active {
+    background: transparent;
+    color: #000000;
+  }
   </style>
 </head>
 <body>
@@ -126,7 +159,7 @@
 Type HELP or ? to see available commands.
 ----------------------------------------
 </div>
-      <textarea id="file-editor" spellcheck="false" placeholder="Type your REBOOT OS code here... (Press ESC to Save & Exit)" style="display: none; width: 100%; height: 90%; box-sizing: border-box; background: #050a07; color: #00ff66; border: 1px solid #00ff66; border-radius: 6px; box-shadow: 0 0 12px rgba(0, 255, 102, 0.35); outline: none; font-family: monospace; font-size: 16px; line-height: 1.5; padding: 14px; resize: none;"></textarea>
+      <textarea id="file-editor" spellcheck="false" placeholder="Type your REBOOT OS code here... (Press ESC or CTRL + E to Save & Exit)" style="display: none; width: 100%; height: 90%; box-sizing: border-box; background: #050a07; color: #00ff66; border: 1px solid #00ff66; border-radius: 6px; box-shadow: 0 0 12px rgba(0, 255, 102, 0.35); outline: none; font-family: monospace; font-size: 16px; line-height: 1.5; padding: 14px; resize: none;"></textarea>
     <div id="input-line">
       <span>reboot&gt;</span>
       <input id="cmd-input" type="text" placeholder="Type a command and press Enter..." autofocus />
@@ -138,7 +171,7 @@ Type HELP or ? to see available commands.
     <canvas id="screen" width="320" height="200"></canvas>
     <div id="screen-hint">Click "Switch to Terminal" above to type more commands</div>
   </div>
-
+<div id="virtualKbd" style="display: none"></div>
   <script>
     // 1. Simple Virtual Memory Variables
     let ram = [];
@@ -154,6 +187,15 @@ Type HELP or ? to see available commands.
     let CurrentLine = 0;
     let CurrentCode = "";
     let audioCtx = null;
+    let ShowingFakeKeyBoard = false
+    const kbdDiv = document.getElementById("virtualKbd");
+    const kbdRows = [
+    ["1","2","3","4","5","6","7","8","9","0","Backspace"],
+    ["q","w","e","r","t","y","u","i","o","p"],
+    ["a","s","d","f","g","h","j","k","l","Enter"],
+    ["z","x","c","v","b","n","m","ArrowUp","Escape"],
+    ["Space","ArrowLeft","ArrowDown","ArrowRight"]
+    ];
     //let SVV = [];
       
     // Grab HTML elements
@@ -165,7 +207,7 @@ Type HELP or ? to see available commands.
     const toggleBtn = document.getElementById("toggle-btn");
     const canvas = document.getElementById("screen");
     const ctx = canvas.getContext("2d");
-
+   
     //variables 
     let inFile = false
     let SelectedFileIndex = 0
@@ -186,6 +228,12 @@ Type HELP or ? to see available commands.
         showingScreen = false;
         cmdInput.focus();
       }
+    if (showingScreen === true && ShowingFakeKeyBoard === true) {
+        kbdDiv.style.display = "block";
+    } else {
+        kbdDiv.style.display = "none";
+    }
+       
     }
 
     // Helper function to print text to the terminal
@@ -355,6 +403,8 @@ printLine(" " + rawCommand);
         printLine("--------------EVENT Commands--------------");
         printLine("  ONKEY <key> <action> <command> - If a Key is (pressed,released,held) then run a command");
         printLine("  CLEARKEYS            - Clears all keybinds");
+        printLine("  KBD                  - Enables the on-screen keyboard on SCREEN (great for mobile)");
+        printLine("  NKBD                 - Disables and hides the on-screen keyboard");
         printLine("--------------MISC Commands--------------");
         printLine("  // <value>           - Make a Comment");
         printLine("  LOG <value>          - Prints The value");
@@ -509,6 +559,7 @@ printLine(" " + rawCommand);
         let Commands = foundFile.split("|")[1].split("\n");
         CurrentFile = name
         if (showingScreen === false && gameLoop === null) { 
+        ShowingFakeKeyBoard = false;
         runCommand("SCREEN"); 
         }
         for (let i = 0; i < Commands.length; i++) {
@@ -759,7 +810,7 @@ printLine(" " + rawCommand);
       Files.push(name + "|");
       SelectedFileIndex = Files.length - 1;
     
-      printLine("Window Editor: " + name + " (Press ESC to Save & Exit)");
+      printLine("Window Editor: " + name + " (Press ESC or CTRL + E to Save & Exit)");
       output.style.display = "none";
       cmdInput.style.display = "none";
       fileEditor.value = "";
@@ -1053,11 +1104,25 @@ printLine(" " + rawCommand);
     setTimeout(() => {
     runCommand(Command)
     }, ms);
+  //KBD COMMAND
+  } else if (cmd === "KBD") {
+  ShowingFakeKeyBoard = true;
+  if (showingScreen === true && ShowingFakeKeyBoard === true) {
+    kbdDiv.style.display = "block";
+    //ShowingFakeKeyBoard = false
+  } else {
+    kbdDiv.style.display = "none";
+    //ShowingFakeKeyBoard = true
+  }
+  //NKBD COMMAND
+  } else if (cmd === "NKBD") {
+  ShowingFakeKeyBoard = false;
+  kbdDiv.style.display = "none";
   //UNKNOWN COMMAND
   } else {
-        printLine("UNKNOWN COMMAND: " + cmd + " (Type HELP or ?)");
-      }
+    printLine("UNKNOWN COMMAND: " + cmd + " (Type HELP or ?)");
     }
+}
       
     document.addEventListener("keydown", function (event) {
     if (showingScreen === false) return;
@@ -1090,7 +1155,7 @@ printLine(" " + rawCommand);
     }
      });
       fileEditor.addEventListener("keydown", function (event) {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" || event.ctrlKey && event.key.toLowerCase() === 'e') {
         event.preventDefault();
         let fileName = Files[SelectedFileIndex].split("|")[0];
         Files[SelectedFileIndex] = fileName + "|" + fileEditor.value;
@@ -1109,7 +1174,37 @@ printLine(" " + rawCommand);
 window.addEventListener("blur", function () {
   KeysDown = [];
 });
+      
+for (let r = 0; r < kbdRows.length; r++) {
+  let rowDiv = document.createElement("div");
+  rowDiv.className = "kbd-row";
+  for (let c = 0; c < kbdRows[r].length; c++) {
+    let keyName = kbdRows[r][c];
+    let btn = document.createElement("button");
+    btn.className = "kbd-btn";
+    btn.textContent = keyName.replace("Arrow", "");
+    btn.dataset.key = (keyName === "Space") ? " " : keyName;
+    rowDiv.appendChild(btn);
+  }
+  kbdDiv.appendChild(rowDiv);
+}
 
+let activeTouchKey = "";
+
+kbdDiv.addEventListener("pointerdown", function (e) {
+  let key = e.target.dataset.key;
+  if (!key) return;
+  e.preventDefault();
+  activeTouchKey = key;
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: key, repeat: false }));
+});
+
+kbdDiv.addEventListener("pointerup", function (e) {
+  let key = e.target.dataset.key || activeTouchKey;
+  if (!key) return;
+  activeTouchKey = "";
+  document.dispatchEvent(new KeyboardEvent("keyup", { key: key }));
+});
   </script>
 
 </body>
