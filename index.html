@@ -341,7 +341,7 @@ printLine(" " + rawCommand);
      function runCommand(commandText) {
       // Split the typed command by spaces into an array of words
       let upper = commandText.trim().toUpperCase();
-      if (commandText.includes(";") && !upper.startsWith("IF ") && !upper.startsWith("ONKEY ") && !upper.startsWith("REPEAT ") && !upper.startsWith("WAIT ")) {
+      if (commandText.includes(";") && !upper.startsWith("IF ") && !upper.startsWith("ONKEY ") && !upper.startsWith("REPEAT ") && !upper.startsWith("WAIT ") && !upper.startsWith("WRITE ")) {
       let subCommands = commandText.split(";");
       for (let i = 0; i < subCommands.length; i++) {
       runCommand(subCommands[i].trim());
@@ -372,6 +372,7 @@ printLine(" " + rawCommand);
         printLine("  DELFILE <name>       - Delete a file");
         printLine("  EXPORT <name>        - Exports a file to a .reboot");
         printLine("  IMPORT               - Opens the file manager to grab a .reboot file");
+        printLine("  WRITE <name> <command> - Writes a Command in file");
         printLine("--------------DRAW Commands--------------");
         printLine("  DRAW <x> <y> <hex>   - Draw a block on the screen of the hex color (e.g. DRAW 50 40 #00ff66)");
         printLine("  CLS                  - Clears the screen");
@@ -416,7 +417,7 @@ printLine(" " + rawCommand);
         printLine("  LOG <value>          - Prints The value");
         printLine("  CLEAR                - Clear terminal text");
         printLine("---------------------------------------------");
-        printLine("  NOTE: Any command that runs another command (IF, ONKEY, REPEAT, WAIT) must be first on the line when using ;");
+        printLine("  NOTE: Any command that runs another command (IF, ONKEY, REPEAT, WAIT, WRITE) must be first on the line when using ;");
       } 
         //STORE COMMAND
       else if (cmd === "STORE") {
@@ -1161,6 +1162,37 @@ printLine(" " + rawCommand);
     for (let i = 0; i < count; i++) {
     runCommand(Command)
     }
+    //WRITE COMMAND
+    } else if (cmd === "WRITE") {
+    let name = parts[1]
+    let Command = parts.slice(2).join(" ");
+    if (!name || !Command) {
+    printLine("ERROR: Use WRITE <name> <command> (Example: WRITE MyFile BEEP 520 80)");
+    return;
+    }
+
+    SelectedFileIndex = -1;
+    for (let i = 0; i < Files.length; i++) {
+    if (Files[i].startsWith(name + "|")) {
+    SelectedFileIndex = i;
+    break;
+    }
+    }
+
+    if (SelectedFileIndex === -1) {
+    printLine("ERROR: File not found.");
+    return;
+    }
+
+    let separator = Files[SelectedFileIndex].indexOf("|");
+    let fileContent = Files[SelectedFileIndex].slice(separator + 1);
+    let lineBreak = fileContent && !fileContent.endsWith("\n") ? "\n" : "";
+
+    Files[SelectedFileIndex] =
+    Files[SelectedFileIndex].slice(0, separator + 1) +
+    fileContent +
+    lineBreak +
+    Command;
     //UNKNOWN COMMAND
     } else {
     printLine("UNKNOWN COMMAND: " + cmd + " (Type HELP or ?)");
@@ -1202,7 +1234,6 @@ printLine(" " + rawCommand);
         event.preventDefault();
         let fileName = Files[SelectedFileIndex].split("|")[0];
         Files[SelectedFileIndex] = fileName + "|" + fileEditor.value;
-    
         fileEditor.style.display = "none";
         output.style.display = "block";
         cmdInput.style.display = "block";
