@@ -341,7 +341,7 @@ printLine(" " + rawCommand);
      function runCommand(commandText) {
       // Split the typed command by spaces into an array of words
       let upper = commandText.trim().toUpperCase();
-      if (commandText.includes(";") && !upper.startsWith("IF ") && !upper.startsWith("ONKEY ")) {
+      if (commandText.includes(";") && !upper.startsWith("IF ") && !upper.startsWith("ONKEY ") && !upper.startsWith("REPEAT ") && !upper.startsWith("WAIT ")) {
       let subCommands = commandText.split(";");
       for (let i = 0; i < subCommands.length; i++) {
       runCommand(subCommands[i].trim());
@@ -378,7 +378,7 @@ printLine(" " + rawCommand);
         printLine("  FDRAW <x> <y> <hex> <width> <height> - Draw a block with that width and height (e.g. DRAW 50 40 #00ff66 5 5)");
         printLine("  SBG <hex>            - Changes The Background Color");
         printLine("--------------MATH Commands--------------");
-        printLine("  ADD <name> <value    - Adds a value to a Variable (e.g. ADD Lives 1)");
+        printLine("  ADD <name> <value>   - Adds a value to a Variable (e.g. ADD Lives 1)");
         printLine("  SUB <name> <value>   - Subtracts a value to a Variable (e.g. SUB Lives 1)");
         printLine("  RAND <name> <min> <max> - makes a variable become a random value between the two value");
         printLine("  DIV <name> <value>   - Divides a Variable by a value (e.g. DIV Health 2)");
@@ -396,11 +396,12 @@ printLine(" " + rawCommand);
         printLine("--------------VARIABLE Commands--------------");
         printLine("  VAR <name> <value>   - Create a variable with a value (e.g. 13 or false or 'hi')");
         printLine("  RVAR <name>          - Removes/Deletes a Variable");
-        printLine("  IF <name> (=,!=,>,>,<=,>=) <value> <command> - If a Variable is (=,!=,>,<,<=,>=,*,/,%,) then run a command");
-        printLine("  SVAR <name> <value   - Sets a Alraedy Created Variable to another value");
+        printLine("  IF <name> (=,!=,>,<,<=,>=) <value> <command> - If a Variable is (=,!=,>,<,<=,>=,*,/,%,) then run a command");
+        printLine("  SVAR <name> <value>  - Sets a Already Created Variable to another value");
         printLine("--------------LOOP Commands--------------");
         printLine("  LOOP <file> <ms>     - Runs a file continuously every X milliseconds (replaces any active loop)");
         printLine("  STOP                 - Stops the active Loop");
+        printLine("  REPEAT <value> <command> - Repeats a command X times (must be first if used with ;)");
         printLine("--------------EVENT Commands--------------");
         printLine("  ONKEY <key> <action> <command> - If a Key is (pressed,released,held) then run a command");
         printLine("  CLEARKEYS            - Clears all keybinds");
@@ -409,11 +410,13 @@ printLine(" " + rawCommand);
         printLine("--------------MISC Commands--------------");
         printLine("  // <value>           - Make a Comment");
         printLine("  BEEP <freq> <ms>     - Plays a sound (e.g. BEEP 520 80)");
-        printLine("  WAIT <ms> <command>  - WAIT X ms until you run this commnad (e.g. WAIT 2000 BEEP 520 80)");
-        printLine("  ;                    - Separates or joins Commands on the same line if used with IF or ONKEY that command has to be first");
+        printLine("  WAIT <ms> <command>  - WAIT X ms until you run this commnad (e.g. WAIT 2000 BEEP 520 80) (must be first if used with ;)");
+        printLine("  ;                    - Separates or joins Commands on the same line if used with IF or ONKEY or REPEAT or WAIT that command has to be first");
         printLine("--------------TERMINAL Commands--------------");
         printLine("  LOG <value>          - Prints The value");
         printLine("  CLEAR                - Clear terminal text");
+        printLine("---------------------------------------------");
+        printLine("  NOTE: Any command that runs another command (IF, ONKEY, REPEAT, WAIT) must be first on the line when using ;");
       } 
         //STORE COMMAND
       else if (cmd === "STORE") {
@@ -1145,6 +1148,20 @@ printLine(" " + rawCommand);
 }
     printLine("ERROR: Variable '" + name + "' not found.");
         //UNKNOWN COMMAND
+    } else if (cmd === "REPEAT") {
+    let count = Number(getValue(parts[1]));
+    let Command = parts.slice(2).join(" ");
+    if (isNaN(count) || count <= 0 || !Command) {
+    printLine("ERROR: Use REPEAT <count> <command> (Example: REPEAT 5 BEEP 520 80)");
+    return;
+    }
+    if (count > 500) {
+    count = 500
+    }
+    for (let i = 0; i < count; i++) {
+    runCommand(Command)
+    }
+    //UNKNOWN COMMAND
     } else {
     printLine("UNKNOWN COMMAND: " + cmd + " (Type HELP or ?)");
     }
