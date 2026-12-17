@@ -159,7 +159,8 @@
 Type HELP or ? to see available commands.
 ----------------------------------------
 </div>
-      <textarea id="file-editor" spellcheck="false" placeholder="Type your REBOOT OS code here... (Press ESC or CTRL + E or SHIFT + SPACE to Save & Exit)" style="display: none; width: 100%; height: 90%; box-sizing: border-box; background: #050a07; color: #00ff66; border: 1px solid #00ff66; border-radius: 6px; box-shadow: 0 0 12px rgba(0, 255, 102, 0.35); outline: none; font-family: monospace; font-size: 16px; line-height: 1.5; padding: 14px; resize: none;"></textarea>
+      <button style="height: 20px; margin-bottom: 5px; display: none;" id="S-Btn" onclick="SaveFile()">SAVE & EXIT</button>
+      <textarea id="file-editor" spellcheck="false" placeholder="Type your REBOOT OS code here... (Press ESC or CTRL + E to Save & Exit)" style="display: none; width: 100%; height: 90%; box-sizing: border-box; background: #050a07; color: #00ff66; border: 1px solid #00ff66; border-radius: 6px; box-shadow: 0 0 12px rgba(0, 255, 102, 0.35); outline: none; font-family: monospace; font-size: 16px; line-height: 1.5; padding: 14px; resize: none;"></textarea>
     <div id="input-line">
       <span>reboot&gt;</span>
       <input id="cmd-input" type="text" placeholder="Type a command and press Enter..." autofocus />
@@ -207,7 +208,8 @@ Type HELP or ? to see available commands.
     const toggleBtn = document.getElementById("toggle-btn");
     const canvas = document.getElementById("screen");
     const ctx = canvas.getContext("2d");
-   
+    const SaveBtn = document.getElementById("S-Btn");
+      
     //variables 
     let inFile = false
     let SelectedFileIndex = 0
@@ -295,6 +297,20 @@ if (input.includes("*")) {
     output.textContent = lines.join("\n") + "\n"; 
     }
       
+    function SaveFile() { 
+    let fileName = Files[SelectedFileIndex].split("|")[0];
+    Files[SelectedFileIndex] = fileName + "|" + fileEditor.value;
+    fileEditor.style.display = "none";
+    output.style.display = "block";
+    cmdInput.style.display = "block";
+    SaveBtn.style.display = "none";
+    runCommand("CLEAR");
+    printLine("Saved file: " + fileName);
+    printLine("REBOOT VIRTUAL TERMINAL READY.")
+    printLine("Type HELP or ? to see available commands.")
+    printLine("----------------------------------------")
+    cmdInput.focus();
+    }
     // 3. Listen for the Enter key in the command box
     cmdInput.addEventListener("keydown", function (event) {
       if (event.key === "Enter") {
@@ -795,11 +811,12 @@ printLine(" " + rawCommand);
       Files.push(name + "|");
       SelectedFileIndex = Files.length - 1;
     
-      printLine("Window Editor: " + name + " (Press ESC or CTRL + E or SHIFT + SPACE to Save & Exit)");
+      printLine("Window Editor: " + name + " (Press ESC or CTRL + E to Save & Exit)");
       output.style.display = "none";
       cmdInput.style.display = "none";
       fileEditor.value = "";
       fileEditor.style.display = "block";
+      SaveBtn.style.display = "block";
       fileEditor.focus();
     } 
     else if (cmd === "WEDIT") {
@@ -826,6 +843,7 @@ printLine(" " + rawCommand);
       cmdInput.style.display = "none";
       fileEditor.value = fileParts[1];
       fileEditor.style.display = "block";
+      SaveBtn.style.display = "block";
       fileEditor.focus();
     } else if (cmd === "RENAME") {
     let oldname = parts[1];
@@ -1295,13 +1313,14 @@ printLine(" " + rawCommand);
     }
      });
       fileEditor.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" || event.ctrlKey && event.key.toLowerCase() === 'e' || e.shiftKey && e.code === 'Space') {
+      if (event.key === "Escape" || event.ctrlKey && event.key.toLowerCase() === 'e') {
         event.preventDefault();
         let fileName = Files[SelectedFileIndex].split("|")[0];
         Files[SelectedFileIndex] = fileName + "|" + fileEditor.value;
         fileEditor.style.display = "none";
         output.style.display = "block";
         cmdInput.style.display = "block";
+        SaveBtn.style.display = "none";
         runCommand("CLEAR");
         printLine("Saved file: " + fileName);
         printLine("REBOOT VIRTUAL TERMINAL READY.")
