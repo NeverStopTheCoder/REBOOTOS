@@ -159,7 +159,7 @@
 Type HELP or ? to see available commands.
 ----------------------------------------
 </div>
-      <textarea id="file-editor" spellcheck="false" placeholder="Type your REBOOT OS code here... (Press ESC or CTRL + E or SHIFT + E to Save & Exit)" style="display: none; width: 100%; height: 90%; box-sizing: border-box; background: #050a07; color: #00ff66; border: 1px solid #00ff66; border-radius: 6px; box-shadow: 0 0 12px rgba(0, 255, 102, 0.35); outline: none; font-family: monospace; font-size: 16px; line-height: 1.5; padding: 14px; resize: none;"></textarea>
+      <textarea id="file-editor" spellcheck="false" placeholder="Type your REBOOT OS code here... (Press ESC or CTRL + E or SHIFT + SPACE to Save & Exit)" style="display: none; width: 100%; height: 90%; box-sizing: border-box; background: #050a07; color: #00ff66; border: 1px solid #00ff66; border-radius: 6px; box-shadow: 0 0 12px rgba(0, 255, 102, 0.35); outline: none; font-family: monospace; font-size: 16px; line-height: 1.5; padding: 14px; resize: none;"></textarea>
     <div id="input-line">
       <span>reboot&gt;</span>
       <input id="cmd-input" type="text" placeholder="Type a command and press Enter..." autofocus />
@@ -415,7 +415,7 @@ printLine(" " + rawCommand);
         printLine("  // <value>           - Make a Comment");
         printLine("  BEEP <freq> <ms>     - Plays a sound (e.g. BEEP 520 80)");
         printLine("  WAIT <ms> <command>  - WAIT X ms until you run this commnad (e.g. WAIT 2000 BEEP 520 80) (must be first if used with ;)");
-        printLine("  ;                    - Separates or joins Commands on the same line if used with IF or ONKEY or REPEAT or WAIT that command has to be first");
+        printLine("  ;                    - Separates or joins Commands on the same line if used with IF or ONKEY or REPEAT or WAIT or WRITE that command has to be first");
         printLine("--------------TERMINAL Commands--------------");
         printLine("  LOG <value>          - Prints The value");
         printLine("  CLEAR                - Clear terminal text");
@@ -795,7 +795,7 @@ printLine(" " + rawCommand);
       Files.push(name + "|");
       SelectedFileIndex = Files.length - 1;
     
-      printLine("Window Editor: " + name + " (Press ESC or CTRL + E or SHIFT + E to Save & Exit)");
+      printLine("Window Editor: " + name + " (Press ESC or CTRL + E or SHIFT + SPACE to Save & Exit)");
       output.style.display = "none";
       cmdInput.style.display = "none";
       fileEditor.value = "";
@@ -1295,8 +1295,7 @@ printLine(" " + rawCommand);
     }
      });
       fileEditor.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" || event.ctrlKey && event.key.toLowerCase() === 'e' || event.shiftKey && event.key.toLowerCase() === 'e'
-) {
+      if (event.key === "Escape" || event.ctrlKey && event.key.toLowerCase() === 'e' || e.shiftKey && e.code === 'Space') {
         event.preventDefault();
         let fileName = Files[SelectedFileIndex].split("|")[0];
         Files[SelectedFileIndex] = fileName + "|" + fileEditor.value;
