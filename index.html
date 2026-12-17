@@ -385,6 +385,7 @@ printLine(" " + rawCommand);
         printLine("  DIV <name> <value>   - Divides a Variable by a value (e.g. DIV Health 2)");
         printLine("  MUT <name> <value>   - Multiplies a variable by a Value (e.g. MUT Health 2)");
         printLine("  MOD <name> <value>   - Gets the Remainder of a variable (e.g. MOD Health 2)");
+        printLine("  NEG <name>           - Flips a Variable (e.g. NEG Health so 1 becomes -1 and -1 become 1 or true becomes false and false become true)");
         printLine("--------------SCREEN Commands--------------");
         printLine("  SCREEN               - Switch to the visual screen");
         printLine("  DSW <value>          - Changes The Screen Width");
@@ -397,7 +398,7 @@ printLine(" " + rawCommand);
         printLine("--------------VARIABLE Commands--------------");
         printLine("  VAR <name> <value>   - Create a variable with a value (e.g. 13 or false or 'hi')");
         printLine("  RVAR <name>          - Removes/Deletes a Variable");
-        printLine("  IF <name> (=,!=,>,<,<=,>=) <value> <command> - If a Variable is (=,!=,>,<,<=,>=,*,/,%,) then run a command");
+        printLine("  IF <name> (=,!=,>,<,<=,>=,*,/,%,) <value> <command> - If a Variable is (=,!=,>,<,<=,>=,*,/,%,) then run a command");
         printLine("  SVAR <name> <value>  - Sets a Already Created Variable to another value");
         printLine("--------------LOOP Commands--------------");
         printLine("  LOOP <file> <ms>     - Runs a file continuously every X milliseconds (replaces any active loop)");
@@ -707,31 +708,7 @@ printLine(" " + rawCommand);
     }
     printLine("ERROR: Variable '" + name + "' not found.");
         //SUB COMMAND
-      } else if (cmd === "SUB") {
-        let name = parts[1];
-        let amount = Number(getValue(parts[2]));
-
-        if (!name || isNaN(amount)) {
-        printLine("ERROR: Use SUB <name> <number> (Example: SUB x 20)");
-        return;
-        }
-
-        for (let i = 0; i < Variables.length; i++) {
-        if (Variables[i].startsWith(name + "|")) {
-        let currentVal = Number(Variables[i].split("|")[1]);
-        if (isNaN(currentVal)) {
-        printLine("ERROR: '" + name + "' is not a number.");
-        return;
-        }
-        let newVal = currentVal - amount;
-        Variables[i] = name + "|" + newVal;
-        //printLine(name + " is now " + newVal);
-        return;
-      }
-    }
-    printLine("ERROR: Variable '" + name + "' not found.");
-        //KEY COMMAND
-      } else if (cmd === "ONKEY") {
+      }  else if (cmd === "ONKEY") {
         let key = parts[1];
         let action = parts[2];
         let Command = parts.slice(3).join(" ");
@@ -1193,6 +1170,44 @@ printLine(" " + rawCommand);
     fileContent +
     lineBreak +
     Command;
+    //NEG COMMAND
+    } else if (cmd === "NEG") {
+    let name = parts[1];
+    let newVal = 0;
+    if (!name) {
+    printLine("ERROR: Use NEG <name> (Example: NEG Health)");
+    return;
+    }
+
+    for (let i = 0; i < Variables.length; i++) {
+    if (Variables[i].startsWith(name + "|")) {
+    let currentVal = Number(Variables[i].split("|")[1]);
+    let rawVal = Variables[i].split("|")[1];
+    if (rawVal == 'true' || rawVal == 'false') {
+    if (rawVal == 'true') {
+    newVal = 'false'
+    } else if (rawVal == 'false') {
+    newVal = 'true'
+    }
+    Variables[i] = name + "|" + newVal;
+    //printLine(name + " is now " + newVal);
+    return;
+    } else if (isNaN(currentVal)) {
+    printLine("ERROR: '" + name + "' is not a number or boolean.");
+    return;
+    }
+    if (currentVal === 0) {
+        newVal = 0
+        printLine("ERROR: '" + name + "' is 0 and 0 can't be Flipped");
+        return;
+    }
+     newVal = -currentVal;
+        Variables[i] = name + "|" + newVal;
+        //printLine(name + " is now " + newVal);
+        return;
+      }
+    }
+    printLine("ERROR: Variable '" + name + "' not found.");
     //UNKNOWN COMMAND
     } else {
     printLine("UNKNOWN COMMAND: " + cmd + " (Type HELP or ?)");
