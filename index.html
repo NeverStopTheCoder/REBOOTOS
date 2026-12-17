@@ -386,6 +386,7 @@ printLine(" " + rawCommand);
         printLine("  MUT <name> <value>   - Multiplies a variable by a Value (e.g. MUT Health 2)");
         printLine("  MOD <name> <value>   - Gets the Remainder of a variable (e.g. MOD Health 2)");
         printLine("  NEG <name>           - Flips a Variable (e.g. NEG Health so 1 becomes -1 and -1 become 1 or true becomes false and false become true)");
+        printLine("  XCHG <name> <name>   - Flips two Variable values (e.g. XCHG Health Lives)");
         printLine("--------------SCREEN Commands--------------");
         printLine("  SCREEN               - Switch to the visual screen");
         printLine("  DSW <value>          - Changes The Screen Width");
@@ -1208,6 +1209,45 @@ printLine(" " + rawCommand);
       }
     }
     printLine("ERROR: Variable '" + name + "' not found.");
+    //XCHG COMMAND
+    } else if (cmd === "XCHG") {
+    let name = parts[1];
+    let name2 = parts[2];
+    let Val1 = null
+    let Val2 = null
+    let TempVal = 0
+    if (!name || !name2) {
+    printLine("ERROR: Use XCHG <name> <name> (Example: XCHG Health Lives)");
+    return;
+    }
+
+    for (let i = 0; i < Variables.length; i++) {
+    if (Variables[i].startsWith(name + "|")) {
+     Val1 = Variables[i].split("|")[1];
+    } 
+    }
+    for (let i = 0; i < Variables.length; i++) {
+    if (Variables[i].startsWith(name2 + "|")) {
+     Val2 = Variables[i].split("|")[1];
+    } 
+    }
+    if (Val1 === null || Val2 === null) {
+    printLine("ERROR: Variables Not Found");
+    return;
+    }
+    TempVal = Val1
+    Val1 = Val2
+    Val2 = TempVal
+    for (let i = 0; i < Variables.length; i++) {
+    if (Variables[i].startsWith(name + "|")) {
+     Variables[i] = name + "|" + Val1;
+    } 
+    }
+    for (let i = 0; i < Variables.length; i++) {
+    if (Variables[i].startsWith(name2 + "|")) {
+     Variables[i] = name2 + "|" + Val2;
+    } 
+    }
     //UNKNOWN COMMAND
     } else {
     printLine("UNKNOWN COMMAND: " + cmd + " (Type HELP or ?)");
