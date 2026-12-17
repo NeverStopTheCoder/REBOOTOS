@@ -726,7 +726,31 @@ printLine(" " + rawCommand);
     }
     printLine("ERROR: Variable '" + name + "' not found.");
         //SUB COMMAND
-      }  else if (cmd === "ONKEY") {
+      } else if (cmd === "SUB") {
+        let name = parts[1];
+        let amount = Number(getValue(parts[2]));
+
+        if (!name || isNaN(amount)) {
+        printLine("ERROR: Use SUB <name> <number> (Example: SUB x 20)");
+        return;
+        }
+
+        for (let i = 0; i < Variables.length; i++) {
+        if (Variables[i].startsWith(name + "|")) {
+        let currentVal = Number(Variables[i].split("|")[1]);
+        if (isNaN(currentVal)) {
+        printLine("ERROR: '" + name + "' is not a number.");
+        return;
+        }
+        let newVal = currentVal - amount;
+        Variables[i] = name + "|" + newVal;
+        //printLine(name + " is now " + newVal);
+        return;
+      }
+    }
+    printLine("ERROR: Variable '" + name + "' not found.");
+        //KEY COMMAND
+      } else if (cmd === "ONKEY") {
         let key = parts[1];
         let action = parts[2];
         let Command = parts.slice(3).join(" ");
