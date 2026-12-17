@@ -385,8 +385,6 @@ printLine(" " + rawCommand);
         printLine("  DIV <name> <value>   - Divides a Variable by a value (e.g. DIV Health 2)");
         printLine("  MUT <name> <value>   - Multiplies a variable by a Value (e.g. MUT Health 2)");
         printLine("  MOD <name> <value>   - Gets the Remainder of a variable (e.g. MOD Health 2)");
-        printLine("  NEG <name>           - Flips a Variable (e.g. NEG Health so 1 becomes -1 and -1 become 1 or true becomes false and false become true)");
-        printLine("  XCHG <name> <name>   - Flips two Variable values (e.g. XCHG Health Lives)");
         printLine("--------------SCREEN Commands--------------");
         printLine("  SCREEN               - Switch to the visual screen");
         printLine("  DSW <value>          - Changes The Screen Width");
@@ -401,6 +399,9 @@ printLine(" " + rawCommand);
         printLine("  RVAR <name>          - Removes/Deletes a Variable");
         printLine("  IF <name> (=,!=,>,<,<=,>=,*,/,%,) <value> <command> - If a Variable is (=,!=,>,<,<=,>=,*,/,%,) then run a command");
         printLine("  SVAR <name> <value>  - Sets a Already Created Variable to another value");
+        printLine("  NEG <name>           - Flips a Variable (e.g. NEG Health so 1 becomes -1 and -1 become 1 or true becomes false and false become true)");
+        printLine("  XCHG <name> <name>   - Flips two Variable values (e.g. XCHG Health Lives)");
+        printLine("  VARS                 - List All The Variables and there values");
         printLine("--------------LOOP Commands--------------");
         printLine("  LOOP <file> <ms>     - Runs a file continuously every X milliseconds (replaces any active loop)");
         printLine("  STOP                 - Stops the active Loop");
@@ -1247,6 +1248,15 @@ printLine(" " + rawCommand);
     if (Variables[i].startsWith(name2 + "|")) {
      Variables[i] = name2 + "|" + Val2;
     } 
+    }
+    //UNKNOWN COMMAND
+    } else if (cmd === "VARS") {
+    if (Files.length === 0) { 
+    printLine("No Variables saved."); 
+    return; 
+    }
+    for (let i = 0; i < Variables.length; i++) {
+     printLine(Variables[i].replaceAll("|"," = "))
     }
     //UNKNOWN COMMAND
     } else {
