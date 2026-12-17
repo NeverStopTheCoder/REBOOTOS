@@ -412,6 +412,10 @@ printLine(" " + rawCommand);
         printLine("  PRINT <x> <y> <hex> <message> - Prints text on screen");
         printLine("  SSHARP               - Makes the screen pixels sharp (no blur)");
         printLine("  SSOFT                - Makes the screen pixels soft (smooth blur)");
+        printLine("  SINVERT              - Inverts all colors on the screen");
+        printLine("  SNORMAL              - Resets screen colors back to normal");
+        printLine("  SMONO                - Switches the screen to black-and-white mode");
+        printLine("  SCOLOR               - Resets the screen back to full color");
         printLine("--------------VARIABLE Commands--------------");
         printLine("  VAR <name> <value>   - Create a variable with a value (e.g. 13 or false or 'hi')");
         printLine("  RVAR <name>          - Removes/Deletes a Variable");
@@ -1310,6 +1314,18 @@ printLine(" " + rawCommand);
     } else if (cmd === "SSOFT") {
     canvas.style.imageRendering = "auto"
     ctx.imageSmoothingEnabled = true
+    //SINVERT COMMAND
+    } else if (cmd === "SINVERT") {
+    canvas.style.filter = "invert(1)";
+    //SNORMAL COMMAND
+    } else if (cmd === "SNORMAL") {
+    canvas.style.filter = "none";
+    //SMONO COMMAND
+    } else if (cmd === "SMONO") {
+    canvas.style.filter = "grayscale(1) contrast(1.4)";
+    //SCOLOR COMMAND
+    } else if (cmd === "SCOLOR") {
+    canvas.style.filter = "none";
     //UNKNOWN COMMAND
     } else {
     printLine("UNKNOWN COMMAND: " + cmd + " (Type HELP or ?)");
