@@ -410,6 +410,8 @@ printLine(" " + rawCommand);
         printLine("  PSH                  - Prints The Screen Height");
         printLine("  PSD                  - Prints The Screen Dimensions like 160x120");
         printLine("  PRINT <x> <y> <hex> <message> - Prints text on screen");
+        printLine("  SSHARP               - Makes the screen pixels sharp (no blur)");
+        printLine("  SSOFT                - Makes the screen pixels soft (smooth blur)");
         printLine("--------------VARIABLE Commands--------------");
         printLine("  VAR <name> <value>   - Create a variable with a value (e.g. 13 or false or 'hi')");
         printLine("  RVAR <name>          - Removes/Deletes a Variable");
@@ -1291,7 +1293,7 @@ printLine(" " + rawCommand);
      Variables[i] = name2 + "|" + Val2;
     } 
     }
-    //UNKNOWN COMMAND
+    //VARS COMMAND
     } else if (cmd === "VARS") {
     if (Files.length === 0) { 
     printLine("No Variables saved."); 
@@ -1300,6 +1302,14 @@ printLine(" " + rawCommand);
     for (let i = 0; i < Variables.length; i++) {
      printLine(Variables[i].replaceAll("|"," = "))
     }
+    //PIXEL COMMAND
+    } else if (cmd === "SSHARP") {
+    canvas.style.imageRendering = "pixelated"
+    ctx.imageSmoothingEnabled = false
+    //SMOOTH COMMAND
+    } else if (cmd === "SSOFT") {
+    canvas.style.imageRendering = "auto"
+    ctx.imageSmoothingEnabled = true
     //UNKNOWN COMMAND
     } else {
     printLine("UNKNOWN COMMAND: " + cmd + " (Type HELP or ?)");
