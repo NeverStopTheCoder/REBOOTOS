@@ -190,6 +190,7 @@ Type HELP or ? to see available commands.
     let Variables = [];
     let KeyBinds = [];
     let KeysDown = [];
+    let Arrays = [];
     let gameLoop = null;
     let CurrentFile = "";
     let CurrentLine = 0;
@@ -402,12 +403,12 @@ printLine(" " + rawCommand);
         printLine("  FDRAW <x> <y> <hex> <width> <height> - Draw a block with that width and height (e.g. DRAW 50 40 #00ff66 5 5)");
         printLine("  SBG <hex>            - Changes The Background Color");
         printLine("--------------MATH Commands--------------");
-        printLine("  ADD <name> <value>   - Adds a value to a Variable (e.g. ADD Lives 1)");
-        printLine("  SUB <name> <value>   - Subtracts a value to a Variable (e.g. SUB Lives 1)");
-        printLine("  RAND <name> <min> <max> - makes a variable become a random value between the two value");
-        printLine("  DIV <name> <value>   - Divides a Variable by a value (e.g. DIV Health 2)");
-        printLine("  MUT <name> <value>   - Multiplies a variable by a Value (e.g. MUT Health 2)");
-        printLine("  MOD <name> <value>   - Gets the Remainder of a variable (e.g. MOD Health 2)");
+        printLine("  ADD <var> <value>    - Adds a value to a Variable (e.g. ADD Lives 1)");
+        printLine("  SUB <var> <value>    - Subtracts a value to a Variable (e.g. SUB Lives 1)");
+        printLine("  RAND <var> <min> <max> - makes a variable become a random value between the two value");
+        printLine("  DIV <var> <value>   - Divides a Variable by a value (e.g. DIV Health 2)");
+        printLine("  MUT <var> <value>   - Multiplies a variable by a Value (e.g. MUT Health 2)");
+        printLine("  MOD <var> <value>   - Gets the Remainder of a variable (e.g. MOD Health 2)");
         printLine("--------------SCREEN Commands--------------");
         printLine("  SCREEN               - Switch to the visual screen");
         printLine("  DSW <value>          - Changes The Screen Width");
@@ -450,6 +451,13 @@ printLine(" " + rawCommand);
         printLine("--------------TERMINAL Commands--------------");
         printLine("  LOG <value>          - Prints The value");
         printLine("  CLEAR                - Clear terminal text");
+        printLine("--------------ARRAY Commands--------------");
+        printLine("  ARY <name>           - Create a Array");
+        printLine("  APV <name> <value>   - Push a value into a Array");
+        printLine("  AGV <name> <index> <var> - Gets a Value in a Array at a index and puts it in a variable");
+        printLine("  RARY <name>          - Removes/Deletes a Array");
+        printLine("  ASV <name> <index> <value> - Sets a Value at a Index in a Array");
+        printLine("  ARV <name> <value>   - Removes/Deletes a value at a index in a Array");
         printLine("---------------------------------------------");
         printLine("  NOTE: Any command that runs another command (IF, ONKEY, REPEAT, WAIT, WRITE) must be first on the line when using ;");
       } 
@@ -1312,7 +1320,7 @@ printLine(" " + rawCommand);
     }
     //VARS COMMAND
     } else if (cmd === "VARS") {
-    if (Files.length === 0) { 
+    if (Variables.length === 0) { 
     printLine("No Variables saved."); 
     return; 
     }
@@ -1345,6 +1353,176 @@ printLine(" " + rawCommand);
     //SFLAT COMMAND
     } else if (cmd === "SFLAT") {
     ctx.filter = "none"
+    //ARY COMMAND
+    } else if (cmd === "ARY") {
+    let name = parts[1];
+    if (!name) {
+    printLine("ERROR: Use ARY <name> (Example: ARY Levels)");
+    return;
+    }
+    for (let i = 0; i < Arrays.length; i++) { 
+    if (Arrays[i].startsWith(name + "|")) { 
+    printLine("ERROR: A Array With That Name Already Exists"); return; 
+    } 
+    }
+    Arrays.push(`${name}` + '|' + ``)
+    //alert(Arrays)
+    //APV COMMAND
+    } else if (cmd === "APV") {
+    let name = parts[1];
+    let value = parts.slice(2).join(" ");
+    if (!name || !value) {
+    printLine("ERROR: Use APV <name> <value> (Example: APV Levels 1)");
+    return;
+    }
+    value = getValue(value);
+    for (let i = 0; i < Arrays.length; i++) { 
+    if (Arrays[i].startsWith(name + "|")) { 
+        let Aparts = Arrays[i]
+        Aparts = Aparts.split("|")
+        let Uparts = ``
+        if (Aparts[1] == "") {
+         Uparts = Aparts[0] + "|" + `${value}`
+        } else {
+        Uparts = Aparts[0] + "|" + Aparts[1] + `,` + `${value}`
+        }
+        Arrays[i] = Uparts
+        //alert(Arrays)
+        return
+    } 
+    }
+    printLine("ERROR: Array not found");
+    //alert(Arrays)
+    //AGV COMMAND
+    } else if (cmd === "AGV") {
+    let name = parts[1];
+    let value = Number(getValue(parts[2]));
+    let variable = parts[3];
+    let Gpart = null;
+    if (!name || isNaN(value) || !variable) {
+    printLine("ERROR: Use AGV <name> <value> <variable> (Example: AGV Levels 1)");
+    return;
+    }
+    for (let i = 0; i < Arrays.length; i++) { 
+    if (Arrays[i].startsWith(name + "|")) { 
+        let Aparts = Arrays[i]
+        Aparts = Aparts.split("|")
+        let Uparts = Aparts[1].split(",")
+        Gpart = Uparts[value]
+        break;
+    } 
+    }
+    if (Gpart === null || Gpart === undefined) { 
+    printLine("ERROR: Array or index not found"); 
+    return; 
+    }
+    for (let i = 0; i < Variables.length; i++) {
+    if (Variables[i].startsWith(variable + "|")) {
+    let newVal = Gpart
+    Variables[i] = variable + "|" + newVal;
+    //printLine(name + " is now " + newVal);
+    return;
+    }
+    }
+    printLine("ERROR: Array not found");
+    //alert(Arrays)
+    //RARY COMMAND
+    } else if (cmd === "RARY") {
+    let name = parts[1];
+    if (!name) {
+    printLine("ERROR: Use RARY <name> (Example: RARY Levels)");
+    return;
+    }
+    for (let i = 0; i < Arrays.length; i++) { 
+    if (Arrays[i].startsWith(name + "|")) { 
+    Arrays.splice(i,1); return; 
+    } 
+    }
+    //alert(Variables)
+    //ASV COMMAND
+    } else if (cmd === "ASV") {
+    let name = parts[1];
+    let index = Number(getValue(parts[2]));
+    let rawVal = parts.slice(3).join(" ");
+    if (!name || isNaN(index) || index < 0 || rawVal === "") {
+    printLine("ERROR: Use ASV <name> <index> <value> (Example: ASV Levels 3 1)");
+    return;
+    }
+    let value = getValue(rawVal);
+
+    for (let i = 0; i < Arrays.length; i++) { 
+    if (Arrays[i].startsWith(name + "|")) { 
+        let Aparts = Arrays[i]
+        Aparts = Aparts.split("|")
+        let Uparts = Aparts[1].split(",")
+        if (Aparts[1] === "" || index >= Uparts.length) {
+        printLine("ERROR: Array or index not found");
+        return;
+        }
+        Uparts[index] = value;
+        Arrays[i] = Aparts[0] + "|" + Uparts.join(",");
+        return;
+    } 
+    }
+    printLine("ERROR: Array not found");
+    //alert(Arrays)
+    //ARYL COMMAND
+    } else if (cmd === "ARYL") {
+    let name = parts[1];
+    let value = parts[2];
+    let Length = 0;
+    if (!name || !value) {
+    printLine("ERROR: Use ARYL <name> <var> (Example: ARYL Levels LevelsLength)");
+    return;
+    }
+
+    for (let i = 0; i < Arrays.length; i++) { 
+    if (Arrays[i].startsWith(name + "|")) { 
+        let Aparts = Arrays[i]
+        Aparts = Aparts.split("|")
+        let Uparts = Aparts[1].split(",")
+        if (Aparts[1] === "") {
+        Length = 0;
+        } else {
+            let Uparts = Aparts[1].split(",");
+            Length = Uparts.length;
+        }
+        break;
+    } 
+    }
+    for (let i = 0; i < Variables.length; i++) { 
+    if (Variables[i].startsWith(value + "|")) { 
+        Variables[i] = `${value}` + '|' + `${Length}`
+        return;
+    } 
+    }
+    printLine("ERROR: Array not found");
+    //alert(Arrays)
+    //UNKNOWN COMMAND
+    } else if (cmd === "ARV") {
+    let name = parts[1];
+    let index = Number(getValue(parts[2]));
+    if (!name || isNaN(index) || index < 0) {
+    printLine("ERROR: Use ARV <name> <value> (Example: ARV Levels 3)");
+    return;
+    }
+
+    for (let i = 0; i < Arrays.length; i++) { 
+    if (Arrays[i].startsWith(name + "|")) { 
+        let Aparts = Arrays[i]
+        Aparts = Aparts.split("|")
+        let Uparts = Aparts[1].split(",")
+        if (Aparts[1] === "" || index >= Uparts.length) {
+        printLine("ERROR: Array or index not found");
+        return;
+        }
+        Uparts.splice(index, 1);
+        Arrays[i] = Aparts[0] + "|" + Uparts.join(",");
+        return;
+    } 
+    }
+    printLine("ERROR: Array not found");
+    //alert(Arrays)
     //UNKNOWN COMMAND
     } else {
     printLine("UNKNOWN COMMAND: " + cmd + " (Type HELP or ?)");
