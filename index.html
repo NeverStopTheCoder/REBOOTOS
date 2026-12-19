@@ -423,6 +423,8 @@ printLine(" " + rawCommand);
         printLine("  SNRM                 - Resets screen colors back to normal");
         printLine("  SMON                 - Switches the screen to black-and-white mode");
         printLine("  SCOL                 - Resets the screen back to full color");
+        printLine("  SPOP                 - Makes the Screen Contrast better making it Pop more");
+        printLine("  SFLAT                - Removes the Extra Contrast");
         printLine("--------------VARIABLE Commands--------------");
         printLine("  VAR <name> <value>   - Create a variable with a value (e.g. 13 or false or 'hi')");
         printLine("  RVAR <name>          - Removes/Deletes a Variable");
@@ -1337,6 +1339,12 @@ printLine(" " + rawCommand);
     //SCOLOR COMMAND
     } else if (cmd === "SCOL") {
     canvas.style.filter = "none";
+    //SPOP COMMAND
+    } else if (cmd === "SPOP") {
+    ctx.filter = "contrast(130%) saturate(150%)"
+    //SFLAT COMMAND
+    } else if (cmd === "SFLAT") {
+    ctx.filter = "none"
     //UNKNOWN COMMAND
     } else {
     printLine("UNKNOWN COMMAND: " + cmd + " (Type HELP or ?)");
