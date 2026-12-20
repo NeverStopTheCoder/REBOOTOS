@@ -168,6 +168,20 @@ Type HELP or ? to see available commands.
 </div>
       <button style="height: 20px; margin-bottom: 5px; display: none;" id="S-Btn" onclick="SaveFile()">SAVE & EXIT</button>
       <textarea id="file-editor" spellcheck="false" placeholder="Type your REBOOT OS code here... (Press ESC or CTRL + E to Save & Exit)" style="display: none; width: 100%; height: 90%; box-sizing: border-box; background: #050a07; color: #00ff66; border: 1px solid #00ff66; border-radius: 6px; box-shadow: 0 0 12px rgba(0, 255, 102, 0.35); outline: none; font-family: monospace; font-size: 16px; line-height: 1.5; padding: 14px; resize: none;"></textarea>
+      
+      <div id="pixelEditor" style="display: none; flex-direction: column; align-items: center; justify-content: center; position: absolute; top: 20px; bottom: 20px; right: 20px; left: 20px; background: #222; padding: 6px; border: 2px solid #fff; z-index: 9999; user-select: none; touch-action: none;">
+  <canvas id="peCanvas" width="16" height="16" style="display: block; image-rendering: pixelated; background-color: #ffffff;
+background-image: conic-gradient(#cccccc 90deg, transparent 90deg 180deg, #cccccc 180deg 270deg, transparent 270deg);
+background-size: 16px 16px;
+ cursor: crosshair;"></canvas>
+  <div style="display: flex; gap: 4px; margin-top: 4px;">
+    <input type="color" id="peColor" value="#ff0000" style="width: 28px; height: 22px; padding: 0; border: none;">
+    <button onclick="peErase = !peErase; this.style.background = peErase ? '#f55' : ''" style="font-size: 11px;">Erase</button>
+    <button id="cbtn" onclick="peCtx.clearRect(0, 0, 16, 16)" style="font-size: 11px;">Clear</button>
+    <button id="sbtn" onclick="SaveImage()" style="font-size: 11px;">Save & Exit</button>
+  </div>
+</div>
+
     <div id="input-line">
       <span>reboot&gt;</span>
       <input id="cmd-input" type="text" placeholder="Type a command and press Enter..." autofocus />
@@ -191,12 +205,18 @@ Type HELP or ? to see available commands.
     let KeyBinds = [];
     let KeysDown = [];
     let Arrays = [];
+    let Sprites = [];
     let gameLoop = null;
     let CurrentFile = "";
     let CurrentLine = 0;
     let CurrentCode = "";
     let audioCtx = null;
     let ShowingFakeKeyBoard = false
+    let peDrawing = false;
+    let peErase = false;
+    let inFile = false
+    let SelectedFileIndex = 0
+    let SelectedSpriteIndex = 0
     const kbdDiv = document.getElementById("virtualKbd");
     const kbdRows = [
     ["1","2","3","4","5","6","7","8","9","0","Backspace"],
@@ -216,12 +236,12 @@ Type HELP or ? to see available commands.
     const toggleBtn = document.getElementById("toggle-btn");
     const canvas = document.getElementById("screen");
     const ctx = canvas.getContext("2d");
+      
     const SaveBtn = document.getElementById("S-Btn");
-      
-    //variables 
-    let inFile = false
-    let SelectedFileIndex = 0
-      
+    const peBox = document.getElementById("pixelEditor");
+    const peCanvas = document.getElementById("peCanvas");
+    const peCtx = peCanvas.getContext("2d");
+
     // 2. How Switching Between Terminal and Screen Works
     function toggleMode() {
       if (showingScreen === false) {
@@ -314,6 +334,19 @@ if (input.includes("*")) {
     SaveBtn.style.display = "none";
     runCommand("CLEAR");
     printLine("Saved file: " + fileName);
+    printLine("REBOOT VIRTUAL TERMINAL READY.")
+    printLine("Type HELP or ? to see available commands.")
+    printLine("----------------------------------------")
+    cmdInput.focus();
+    }
+      
+    function SaveImage() { 
+    let imageName = Sprites[SelectedSpriteIndex].split("|")[0];
+    let imgData = peCtx.getImageData(0, 0, peCanvas.width, peCanvas.height);
+    Sprites[SelectedSpriteIndex] = imageName + "|" + peCanvas.width + "|" + peCanvas.height + "|" + imgData.data.join(",");
+    togglePixelEditor(false)
+    runCommand("CLEAR");
+    printLine("Saved Image: " + imageName);
     printLine("REBOOT VIRTUAL TERMINAL READY.")
     printLine("Type HELP or ? to see available commands.")
     printLine("----------------------------------------")
@@ -458,6 +491,11 @@ printLine(" " + rawCommand);
         printLine("  RARY <name>          - Removes/Deletes a Array");
         printLine("  ASV <name> <index> <value> - Sets a Value at a Index in a Array");
         printLine("  ARV <name> <value>   - Removes/Deletes a value at a index in a Array");
+        printLine("--------------SPRITE Commands--------------");
+        printLine("  PBUILD <name> <width> <height> - Opens a Pixel Editor to Draw a Image/Sprite with name and a size");
+        printLine("  PEDIT <name>                   - Opens a Pixel Editor to Edit a Image/Sprite");
+        printLine("  PRENAME <oldname> <newname> - Rename a Sprite");
+        printLine("  PDRAW <x> <y> <image>       - Draw a Image on screen");
         printLine("---------------------------------------------");
         printLine("  NOTE: Any command that runs another command (IF, ONKEY, REPEAT, WAIT, WRITE) must be first on the line when using ;");
       } 
@@ -1523,6 +1561,144 @@ printLine(" " + rawCommand);
     }
     printLine("ERROR: Array not found");
     //alert(Arrays)
+    //PBUILD COMMAND
+    } else if (cmd === "PBUILD") {
+    let name = parts[1];
+    if (!name || !parts[2] || !parts[3]) {
+        printLine("ERROR: Use PBUILD <name> <width> <height> (Example: PBUILD MyImage 16 16)");
+        return;
+    }
+    let w = Number(getValue(parts[2]));
+    let h = Number(getValue(parts[3]));
+    if (isNaN(w) || w <= 0 || w > 64 || isNaN(h) || h <= 0 || h > 64) {
+        printLine("ERROR: Width and height must be between 1 and 64.");
+        return;
+    }
+    for (let i = 0; i < Sprites.length; i++) {
+        if (Sprites[i].startsWith(name + "|")) {
+            printLine("ERROR: A Sprite With That Name Already Exists");
+            return;
+        }
+    }
+    runCommand("CLEAR");
+    Sprites.push(name + "|");
+    SelectedSpriteIndex = Sprites.length - 1;
+    printLine("Window Editor: " + name + " (Press ESC or CTRL + E to Save & Exit)");
+    togglePixelEditor(true);
+    peCanvas.width = w;
+    peCanvas.height = h;
+    peCtx.imageSmoothingEnabled = false;
+    //PEDIT COMMAND
+    } else if (cmd === "PEDIT") {
+    let name = parts[1];
+   
+      if (!name) {
+        printLine("ERROR: Use PEDIT <name> (Example: PEDIT MyImage)");
+        return;
+      }
+      SelectedSpriteIndex = -1;
+      for (let i = 0; i < Sprites.length; i++) {
+        if (Sprites[i].startsWith(name + "|")) {
+          SelectedSpriteIndex = i;
+          break;
+        }
+      }
+      if (SelectedSpriteIndex === -1) {
+        printLine("ERROR: Sprite not found.");
+        return;
+      }
+      runCommand("CLEAR");
+      let ImageParts = Sprites[SelectedSpriteIndex].split("|");
+      printLine("Window Editor: " + name + " (Press ESC or CTRL + E to Save & Exit)");
+      togglePixelEditor(true);
+      if (ImageParts[3]) {
+        let w = Number(ImageParts[1]);
+        let h = Number(ImageParts[2]);
+        let pixels = ImageParts[3].split(",");
+        peCanvas.width = w;
+        peCanvas.height = h;
+        peCtx.imageSmoothingEnabled = false;
+
+        let i = 0;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            let r = pixels[i];
+            let g = pixels[i + 1];
+            let b = pixels[i + 2];
+            let a = pixels[i + 3];
+            if (a > 0) {
+              peCtx.fillStyle = "rgb(" + r + "," + g + "," + b + ")";
+              peCtx.fillRect(x, y, 1, 1);
+            }
+            i += 4;
+          }
+        }
+    }
+    //PRENAME COMMAND
+    } else if (cmd === "PRENAME") {
+    let oldname = parts[1];
+    let newname = parts[2];
+    if (!oldname || !newname) {
+    printLine("ERROR: Use PRENAME <oldname> <newname> (Example: PRENAME MyImage MyImageNew)");
+    return;
+    }
+    for (let i = 0; i < Sprites.length; i++) { 
+    if (Sprites[i].startsWith(oldname + "|")) { 
+    let rest = Sprites[i].split("|").slice(1).join("|");
+    Sprites[i] = newname + "|" + rest;
+    printLine("Updated " + oldname + " to " + newname);
+    return;
+    } 
+    }
+    printLine("ERROR: Sprite '" + oldname + "' not found.");
+    //PDRAW COMMAND
+    } else if (cmd === "PDRAW") {
+    let x = Number(getValue(parts[1]));
+    let y = Number(getValue(parts[2]));
+    let image = parts[3]
+    if (isNaN(x) || isNaN(y) || !parts[3]) {
+        printLine("ERROR: Use PDRAW <x> <y> <image> (Example: PDRAW 100 80 MyImage)");
+        return;
+    }
+
+        let foundSprite = "";
+        for (let i = 0; i < Sprites.length; i++) {
+            if (Sprites[i].startsWith(image + "|")) {
+                foundSprite = Sprites[i];
+                break;
+            }
+        }
+
+        if (!foundSprite) {
+            printLine("ERROR: Sprite '" + image + "' not found.");
+            return;
+        }
+
+        let ImageParts = foundSprite.split("|");
+        if (ImageParts[3]) {
+            let w = Number(ImageParts[1]);
+            let h = Number(ImageParts[2]);
+            let pixels = ImageParts[3].split(",");
+
+            let i = 0;
+            for (let py = 0; py < h; py++) {
+                for (let px = 0; px < w; px++) {
+                    let r = pixels[i];
+                    let g = pixels[i + 1];
+                    let b = pixels[i + 2];
+                    let a = Number(pixels[i + 3]);
+                    if (a > 0) {
+                        ctx.fillStyle = "rgb(" + r + "," + g + "," + b + ")";
+                        ctx.fillRect(x + px, y + py, 1, 1);
+                    }
+                    i += 4;
+                }
+            }
+        }
+
+        if (showingScreen === false && gameLoop === null) {
+            toggleMode();
+        }
     //UNKNOWN COMMAND
     } else {
     printLine("UNKNOWN COMMAND: " + cmd + " (Type HELP or ?)");
@@ -1610,6 +1786,31 @@ kbdDiv.addEventListener("pointerup", function (e) {
   activeTouchKey = "";
   document.dispatchEvent(new KeyboardEvent("keyup", { key: key }));
 });
+   peCanvas.onpointerdown = (e) => { peDrawing = true; pePaint(e); };
+    peCanvas.onpointermove = (e) => { if (peDrawing) pePaint(e); };
+    window.onpointerup = () => { peDrawing = false; };
+    function pePaint(e) {
+      const r = peCanvas.getBoundingClientRect();
+      const x = Math.floor(((e.clientX - r.left) / r.width) * peCanvas.width);
+      const y = Math.floor(((e.clientY - r.top) / r.height) * peCanvas.height);
+      if (peErase) peCtx.clearRect(x, y, 1, 1);
+      else {
+        peCtx.fillStyle = document.getElementById("peColor").value;
+        peCtx.fillRect(x, y, 1, 1);
+      }
+    }
+    function togglePixelEditor(show) {
+      peBox.style.display = show ? "flex" : "none";
+    }
+    function getPixelImage() {
+      const img = new Image();
+      img.src = peCanvas.toDataURL("image/png");
+      return img;
+    }
+    const clearbtn = document.getElementById("cbtn");
+    clearbtn.onclick = function() {
+    peCtx.clearRect(0, 0, peCanvas.width, peCanvas.height);
+    };
   </script>
 
 </body>
