@@ -496,6 +496,7 @@ printLine(" " + rawCommand);
         printLine("  PEDIT <name>                   - Opens a Pixel Editor to Edit a Image/Sprite");
         printLine("  PRENAME <oldname> <newname> - Rename a Sprite");
         printLine("  PDRAW <x> <y> <image>       - Draw a Image on screen");
+        printLine("  DELIMG <name>               - Delete a Image");
         printLine("---------------------------------------------");
         printLine("  NOTE: Any command that runs another command (IF, ONKEY, REPEAT, WAIT, WRITE) must be first on the line when using ;");
       } 
@@ -1699,6 +1700,18 @@ printLine(" " + rawCommand);
         if (showingScreen === false && gameLoop === null) {
             toggleMode();
         }
+    //DELIMG COMMAND
+    } else if (cmd === "DELIMG") {
+    let name = parts[1];
+    if (!name) {
+    printLine("ERROR: Use DELIMG <name> (Example: DELIMG MyImage)");
+    return;
+    }
+    for (let i = 0; i < Sprites.length; i++) { 
+    if (Sprites[i].startsWith(Sprites + "|")) { 
+    Sprites.splice(i,1); return; 
+    } 
+    }
     //UNKNOWN COMMAND
     } else {
     printLine("UNKNOWN COMMAND: " + cmd + " (Type HELP or ?)");
