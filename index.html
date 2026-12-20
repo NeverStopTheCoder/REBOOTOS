@@ -169,6 +169,109 @@ Type HELP or ? to see available commands or ?? to see Advanced Commands.
       <button style="height: 20px; margin-bottom: 5px; display: none;" id="S-Btn" onclick="SaveFile()">SAVE & EXIT</button>
       <textarea id="file-editor" spellcheck="false" placeholder="Type your REBOOT OS code here... (Press ESC or CTRL + E to Save & Exit)" style="display: none; width: 100%; height: 90%; box-sizing: border-box; background: #050a07; color: #00ff66; border: 1px solid #00ff66; border-radius: 6px; box-shadow: 0 0 12px rgba(0, 255, 102, 0.35); outline: none; font-family: monospace; font-size: 16px; line-height: 1.5; padding: 14px; resize: none;"></textarea>
       
+      <div id="blockEditor" style="overflow-y: auto; display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:#111; color:#fff; padding:15px; box-sizing:border-box;">
+  <div style="margin-bottom:10px;">
+    <button onclick="saveBlocks()">Save & Exit</button>
+  </div>
+  <!-- Color Key -->
+<div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; font-size:12px;">
+    <button onclick="filterBlocks('ALL')" style="background:#333; color:#fff; border:none; padding:3px 8px; border-radius:4px;">All</button>
+  <button onclick="filterBlocks('draw')" style="background:#1D5B9E; color:#fff; padding:2px 6px; border-radius:4px;">Draw</button>
+  <button onclick="filterBlocks('sprites')" style="background:#157A6E; color:#fff; padding:2px 6px; border-radius:4px;">Sprites</button>
+  <button onclick="filterBlocks('screen')" style="background:#4A4E91; color:#fff; padding:2px 6px; border-radius:4px;">Screen</button>
+  <button onclick="filterBlocks('variables')" style="background:#B85A19; color:#fff; padding:2px 6px; border-radius:4px;">Variables</button>
+  <button onclick="filterBlocks('math')" style="background:#277A3E; color:#fff; padding:2px 6px; border-radius:4px;">Math</button>
+  <button onclick="filterBlocks('arrays')" style="background:#A63434; color:#fff; padding:2px 6px; border-radius:4px;">Arrays</button>
+  <button onclick="filterBlocks('logic&loops')" style="background:#9C6F14; color:#fff; padding:2px 6px; border-radius:4px;">Logic & Loops</button>
+  <button onclick="filterBlocks('events&sound')" style="background:#6B3FA0; color:#fff; padding:2px 6px; border-radius:4px;">Events & Sound</button>
+  <button onclick="filterBlocks('files&system')" style="background:#454D59; color:#fff; padding:2px 6px; border-radius:4px;">Files & System</button>
+  <button onclick="filterBlocks('simulateCommands')" style="background:#556B2F; color:#fff; padding:2px 6px; border-radius:4px;">Simulate Commands</button>
+</div>
+
+  <!-- Palette: Copy this button to add more blocks later! -->
+  <div id="blockPalette" style="max-height: 150px; overflow-y: auto; display: flex; flex-wrap: wrap; gap: 6px; margin-bottom:15px; border-bottom:1px solid #444; padding-bottom:10px;">
+        <button data-cat="events&sound" style="background:#6B3FA0; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('BEEP')">+ BEEP</button>
+    <button data-cat="draw" style="background:#1D5B9E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('DRAW')">+ DRAW SQAURE</button>
+    <button data-cat="draw" style="background:#1D5B9E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('FDRAW')">+ DRAW RECTANGLE</button>
+    <button data-cat="draw" style="background:#1D5B9E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('CLS')">+ CLEAR SCREEN</button>
+    <button data-cat="draw" style="background:#1D5B9E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SBG')">+ SET BACKGROUND COLOR</button>
+    <button data-cat="math" style="background:#277A3E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('ADD')">+ CHANGE VAR BY X</button>
+    <button data-cat="math" style="background:#277A3E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SUB')">+ CHANGE VAR BY -X</button>
+    <button data-cat="math" style="background:#277A3E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('RAND')">+ RANDOMIZE VAR BETWEEN X AND X</button>
+    <button data-cat="math" style="background:#277A3E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('DIV')">+ DIVIDE VAR BY X</button>
+    <button data-cat="math" style="background:#277A3E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('MUT')">+ MULTIPLIE VAR BY X</button>
+    <button data-cat="math" style="background:#277A3E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('MOD')">+ GET THE REMAINDER OF VAR</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SCREEN')">+ SWITCH TO THE SCREEN</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('DSW')">+ DEFINE THE SCREEN WIDTH</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('DSH')">+ DEFINE THE SCREEN HEIGHT</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('DSD')">+ DEFINE THE SCREEN DIMENSIONS</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PSW')">+ PRINT THE SCREEN WIDTH</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PSH')">+ PRINT THE SCREEN HEIGHT</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PSD')">+ PRINT THE SCREEN DIMENSIONS</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PRINT')">+ PRINT TEXT ON THE SCREEN</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SSHARP')">+ SET THE SCREEN TO SHARP</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SSOFT')">+ SET THE SCREEN TO SOFT</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SINV')">+ INVERT THE SCREEN COLORS</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SNRM')">+ REMOVE THE SCREEN INVERT</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SMON')">+ SET THE SCREEN TO BLACK AND WHITE</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SCOL')">+ REMOVE THE BLACK AND WHITE FILTER</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SPOP')">+ CONTRAST THE SCREEN BETTER</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SFLAT')">+ REMOVE THE EXTRA CONTRAST</button>
+    <button data-cat="variables" style="background:#B85A19; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('VAR')">+ CREATE A VARIABLE</button>
+    <button data-cat="variables" style="background:#B85A19; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('RVAR')">+ REMOVE/DELETE A VARIABLE</button>
+    <button data-cat="variables" style="background:#B85A19; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SVAR')">+ SET A VARIABLE TO X</button>
+    <button data-cat="variables" style="background:#B85A19; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('NEG')">+ NEGATE/FLIP A VARIABLE</button>
+    <button data-cat="variables" style="background:#B85A19; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('XCHG')">+ SWAP TWO VARIABLE VALUES</button>
+    <button data-cat="variables" style="background:#B85A19; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('VARS')">+ LIST ALL VARIABLES</button>
+    <button data-cat="logic&loops" style="background:#9C6F14; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('LOOP')">+ LOOP A FILE EVERY X MILLISECONDS</button>
+    <button data-cat="logic&loops" style="background:#9C6F14; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('STOP')">+ STOP ANY ACTIVE LOOP</button>
+    <button data-cat="events&sound" style="background:#6B3FA0; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('CLEARKEYS')">+ CLEAR ALL KEYBINDS</button>
+    <button data-cat="events&sound" style="background:#6B3FA0; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('KBD')">+ SHOW/ENABLE ON SCREEN KEYBOARD</button>
+    <button data-cat="events&sound" style="background:#6B3FA0; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('NKBD')">+ HIDE/DISABLE ON SCREEN KEYBOARD</button>
+    <button data-cat="files&system" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('//')">+ MAKE A COMMENT</button>
+    <button data-cat="events&sound" style="background:#6B3FA0; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('ONKEY')">+ RUN X WHEN BUTTON IS USED</button>
+    <button data-cat="logic&loops" style="background:#9C6F14; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('REPEAT')">+ REAPEAT X COMMAND X TIMES</button>
+    <button data-cat="logic&loops" style="background:#9C6F14; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('WAIT')">+ WAIT X MILLISECONDS BEFORE RUNNING X COMMAND</button>
+    <button data-cat="logic&loops" style="background:#9C6F14; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('IF')">+ IF CONDITION THEN RUN COMMAND</button>
+    <button data-cat="files&system" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('LOG')">+ LOG TEXT</button>
+    <button data-cat="files&system" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('CLEAR')">+ CLEAR TERMIANL TEXT</button>
+    <button data-cat="files&system" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('BUILD')">+ BUILD A FILE</button>
+    <button data-cat="files&system" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('EXIT')">+ EXIT A FILE</button>
+    <button data-cat="files&system" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('READ')">+ READ A FILE</button>
+    <button data-cat="files&system" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('EDIT')">+ EDIT A FILE</button>
+    <button data-cat="files&system" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('DELETE')">+ DELETE THE LAST LINE IN A FILE</button>
+    <button data-cat="files&system" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('RUN')">+ RUN A FILE</button>
+    <button data-cat="files&system" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('WBUILD')">+ BUILD A FILE IN A FULL EDITOR</button>
+    <button data-cat="files&system" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('WEDIT')">+ EDIT A FILE IN A FULL EDITOR</button>
+    <button data-cat="files&system" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('RENAME')">+ RENAME A FILE</button>
+    <button data-cat="files&system" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('LIST')">+ LIST ALL FILES</button>
+    <button data-cat="files&system" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('DELFILE')">+ DELETE A FILE</button>
+    <button data-cat="files&system" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('EXPORT')">+ EXPORT A FILE</button>
+    <button data-cat="files&system" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('IMPORT')">+ IMPORT A FILE</button>
+    <button data-cat="files&system" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('WRITE')">+ WRITE TO A FILE</button>
+    <button data-cat="files&system" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('WBUILD')">+ BUILD A FILE IN A FULL BLOCK EDITOR</button>
+    <button data-cat="files&system" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('WEDIT')">+ EDIT A FILE IN A FULL BLOCK EDITOR</button>
+    <button data-cat="simulateCommands" style="background:#556B2F; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('STORE')">+ SAVE A OBJECT IN THE RAM</button>
+    <button data-cat="simulateCommands" style="background:#556B2F; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('MEM')">+ CHECK RAM USAGE AND STTORED OBJECTS</button>
+    <button data-cat="simulateCommands" style="background:#556B2F; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SCLEAR')">+ CLEAR THE RAM</button>
+    <button data-cat="simulateCommands" style="background:#556B2F; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SMM')">+ SET THE MAX STORAGE</button>
+     <button data-cat="arrays" style="background:#A63434; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('ARY')">+ CREATE A ARRAY</button>
+    <button data-cat="arrays" style="background:#A63434; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('APV')">+ PUSH A VALUE INTO A ARRAY</button>
+    <button data-cat="arrays" style="background:#A63434; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('AGV')">+ GRAB A VALUE IN A ARRAY AT A INDEX</button>
+    <button data-cat="arrays" style="background:#A63434; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('RARY')">+ REMOVE/DELETE A ARRAY</button>
+    <button data-cat="arrays" style="background:#A63434; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('ASV')">+ SET A VALUE IN A ARRAY AT A INDEX</button>
+    <button data-cat="arrays" style="background:#A63434; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('ARV')">+ REMOVE/DELETE A VALUE IN A ARRAY AT A INDEX</button>
+    <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PBUILD')">+ BUILD A SPRITE/IMAGE</button>
+    <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PEDIT')">+ EDIT A SPRITE/IMAGE</button>
+    <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PRENAME')">+ RENAME A SPRITE/IMAGE</button>
+    <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PDRAW')">+ DRAW A SPRITE/IMAGE</button>
+    <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('DELIMG')">+ DELETE/REMOVE A SPRITE/IMAGE</button>
+    <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PLIST')">+ LIST ALL SPRITES/IMAGES</button>
+  </div>
+  <!-- Workspace where added blocks appear -->
+  <div id="blockWorkspace"></div>
+</div>
+
       <div id="pixelEditor" style="display: none; flex-direction: column; align-items: center; justify-content: center; position: absolute; top: 20px; bottom: 20px; right: 20px; left: 20px; background: #222; padding: 6px; border: 2px solid #fff; z-index: 9999; user-select: none; touch-action: none;">
   <canvas id="peCanvas" width="16" height="16" style="display: block; image-rendering: pixelated; background-color: #ffffff;
 background-image: conic-gradient(#cccccc 90deg, transparent 90deg 180deg, #cccccc 180deg 270deg, transparent 270deg);
@@ -209,7 +312,7 @@ background-size: 16px 16px;
     let gameLoop = null;
     let CurrentFile = "";
     let CurrentLine = 0;
-    let CurrentCode = "";
+    let CurrentCode = ""; 
     let audioCtx = null;
     let ShowingFakeKeyBoard = false
     let peDrawing = false;
@@ -217,6 +320,16 @@ background-size: 16px 16px;
     let inFile = false
     let SelectedFileIndex = 0
     let SelectedSpriteIndex = 0
+    let blockWorkspace = document.getElementById("blockWorkspace");
+    let blockEditor = document.getElementById("blockEditor");
+    let activeBox = blockWorkspace;
+    function setActive(box) {
+    activeBox.style.outline = "none";
+    activeBox = box;
+    if (activeBox !== blockWorkspace) activeBox.style.outline = "2px solid #00ff66";
+    }
+    blockWorkspace.onclick = function() { setActive(blockWorkspace); };
+
     const kbdDiv = document.getElementById("virtualKbd");
     const kbdRows = [
     ["1","2","3","4","5","6","7","8","9","0","Backspace"],
@@ -430,6 +543,8 @@ printLine(" " + rawCommand);
         printLine("  EXPORT <name>        - Exports a file to a .reboot");
         printLine("  IMPORT               - Opens the file manager to grab a .reboot file");
         printLine("  WRITE <name> <command> - Writes a Command in file");
+        printLine("  BBUILD <name>        - Create a file in a more block based editor");
+        printLine("  BEDIT <name>         - Edit a file in a more block based editor");
         printLine("--------------DRAW Commands--------------");
         printLine("  DRAW <x> <y> <hex>   - Draw a block on the screen of the hex color (e.g. DRAW 50 40 #00ff66)");
         printLine("  CLS                  - Clears the screen");
@@ -1659,7 +1774,7 @@ printLine(" " + rawCommand);
     } else if (cmd === "PDRAW") {
     let x = Number(getValue(parts[1]));
     let y = Number(getValue(parts[2]));
-    let image = parts[3]
+    let image = String(getValue(parts[3]));
     if (isNaN(x) || isNaN(y) || !parts[3]) {
         printLine("ERROR: Use PDRAW <x> <y> <image> (Example: PDRAW 100 80 MyImage)");
         return;
@@ -1727,7 +1842,66 @@ printLine(" " + rawCommand);
     printLine(" - " + ImageParts);
     }
 
+    //BBUILD COMMAND
+    } else if (cmd === "BBUILD") {
+    let name = parts[1]
+    if (!name) {
+        printLine("ERROR: Use BBUILD <name> (Example: BBUILD MyFile)");
+        return;
+      }
+      for (let i = 0; i < Files.length; i++) {
+        if (Files[i].startsWith(name + "|")) {
+          printLine("ERROR: A File With That Name Already Exists");
+          return;
+        }
+      }
+      runCommand("CLEAR");
+      Files.push(name + "|");
+      SelectedFileIndex = Files.length - 1;
+    
+      printLine("Window Editor: " + name + " (Press ESC or CTRL + E to Save & Exit)");
+      output.style.display = "none";
+      cmdInput.style.display = "none";
+      blockWorkspace.innerHTML = ""
+      activeBox = blockWorkspace;
+      blockEditor.style.display = "block"
+      setActive(blockWorkspace);
     //UNKNOWN COMMAND
+        } else if (cmd === "BEDIT") {
+      let name = parts[1];
+      if (!name) {
+        printLine("ERROR: Use BEDIT <name> (Example: BEDIT MyFile)");
+        return;
+      }
+      SelectedFileIndex = -1;
+      for (let i = 0; i < Files.length; i++) {
+        if (Files[i].startsWith(name + "|")) {
+          SelectedFileIndex = i;
+          break;
+        }
+      }
+      if (SelectedFileIndex === -1) {
+        printLine("ERROR: File not found.");
+        return;
+      }
+
+      runCommand("CLEAR");
+      output.style.display = "none";
+      cmdInput.style.display = "none";
+      blockWorkspace.innerHTML = "";
+      blockEditor.style.display = "block";
+      setActive(blockWorkspace);
+
+      let content = Files[SelectedFileIndex].split("|").slice(1).join("|");
+      if (content.trim() !== "") {
+        let lines = content.split("\n");
+        for (let i = 0; i < lines.length; i++) {
+          if (lines[i].trim() !== "") {
+            loadLineToBlock(lines[i].trim(), blockWorkspace);
+          }
+        }
+      }
+      setActive(blockWorkspace);
     } else {
     printLine("UNKNOWN COMMAND: " + cmd + " (Type HELP or ? or ??)");
     }
@@ -1839,6 +2013,351 @@ kbdDiv.addEventListener("pointerup", function (e) {
     clearbtn.onclick = function() {
     peCtx.clearRect(0, 0, peCanvas.width, peCanvas.height);
     };
+
+    function addBlock(cmd) {
+  let row = document.createElement("div");
+  row.dataset.cmd = cmd;
+  row.style.cssText = "display:flex; align-items:center; gap:6px; background:#2a4d69; padding:8px; margin-bottom:6px; border-radius:6px;";
+
+  if (cmd === "BEEP") {
+    row.style.backgroundColor = "#6B3FA0";
+    row.innerHTML = 'Beep  frequency <input placeholder="freq" style="width:50px">  for <input placeholder="ms" style="width:50px">  milliseconds';
+  } else if (cmd === "DRAW") {
+    row.style.backgroundColor = "#1D5B9E";
+    row.innerHTML = 'Draw a square at x <input placeholder="x"> y <input placeholder="y"> color <input placeholder="hex">';
+  } else if (cmd === "CLS") {
+    row.style.backgroundColor = "#1D5B9E";
+    row.innerHTML = 'Clear The Screen'; 
+  } else if (cmd === "FDRAW") {
+    row.style.backgroundColor = "#1D5B9E";
+    row.innerHTML = 'Draw a square at x <input placeholder="x"> y <input placeholder="y"> color <input placeholder="hex"> with width <input placeholder="width"> and height <input placeholder="height">';
+  } else if (cmd === "SBG") {
+    row.style.backgroundColor = "#1D5B9E";
+    row.innerHTML = 'Fill the Background with the color <input placeholder="hex">';
+  } else if (cmd === "ADD") {
+    row.style.backgroundColor = "#277A3E";
+    row.innerHTML = 'Change Variable <input placeholder="Var"> By <input placeholder="X">';
+  } else if (cmd === "SUB") {
+    row.style.backgroundColor = "#277A3E";
+    row.innerHTML = 'Change Variable <input placeholder="Var"> By -<input placeholder="X">';
+  } else if (cmd === "RAND") {
+    row.style.backgroundColor = "#277A3E";
+    row.innerHTML = 'Randomize Variable <input placeholder="Var"> Between <input placeholder="Min"> and <input placeholder="Max">';
+  } else if (cmd === "DIV") {
+    row.style.backgroundColor = "#277A3E";
+    row.innerHTML = 'Divide Variable <input placeholder="Var"> By <input placeholder="X">';
+  } else if (cmd === "MUT") {
+    row.style.backgroundColor = "#277A3E";
+    row.innerHTML = 'Multiplie Variable <input placeholder="Var"> By <input placeholder="X">';
+  } else if (cmd === "MOD") {
+    row.style.backgroundColor = "#277A3E";
+    row.innerHTML = 'Get Variable <input placeholder="Var"> Remainder By <input placeholder="X">';
+  } else if (cmd === "SCREEN") {
+    row.style.backgroundColor = "#4A4E91";
+    row.innerHTML = 'Switch To The Screen View';
+  } else if (cmd === "DSW") {
+    row.style.backgroundColor = "#4A4E91";
+    row.innerHTML = 'Set The Screen Width To <input placeholder="X">';
+  } else if (cmd === "DSH") {
+    row.style.backgroundColor = "#4A4E91";
+    row.innerHTML = 'Set The Screen Height To <input placeholder="X">';
+  } else if (cmd === "DSD") {
+    row.style.backgroundColor = "#4A4E91";
+    row.innerHTML = 'Set The Screen Dimensions To Width <input placeholder="X"> And Height <input placeholder="X">';
+  } else if (cmd === "PSW") {
+    row.style.backgroundColor = "#4A4E91";
+    row.innerHTML = 'Print The Screen Width';
+  } else if (cmd === "PSH") {
+    row.style.backgroundColor = "#4A4E91";
+    row.innerHTML = 'Print The Screen Height';
+  } else if (cmd === "PSD") {
+    row.style.backgroundColor = "#4A4E91";
+    row.innerHTML = 'Print The Screen Dimensions';
+  } else if (cmd === "PRINT") {
+    row.style.backgroundColor = "#4A4E91";
+    row.innerHTML = 'Print Text On Screen At X <input placeholder="X"> And Y <input placeholder="X"> And Color <input placeholder="Hex"> And Text <input placeholder="Text">';
+  } else if (cmd === "SSHARP") {
+    row.style.backgroundColor = "#4A4E91";
+    row.innerHTML = 'Set The Screen Mode To Sharp';
+  } else if (cmd === "SSOFT") {
+    row.style.backgroundColor = "#4A4E91";
+    row.innerHTML = 'Set The Screen Mode To Soft';
+  } else if (cmd === "SINV") {
+    row.style.backgroundColor = "#4A4E91";
+    row.innerHTML = 'Invert The Screen Colors';
+  } else if (cmd === "SNRM") {
+    row.style.backgroundColor = "#4A4E91";
+    row.innerHTML = 'Remove The Screen Invert';
+  } else if (cmd === "SMON") {
+    row.style.backgroundColor = "#4A4E91";
+    row.innerHTML = 'Set The Screen To Black And White';
+  } else if (cmd === "SCOL") {
+    row.style.backgroundColor = "#4A4E91";
+    row.innerHTML = 'Remove The Black And White Screen Filter';
+  } else if (cmd === "SPOP") {
+    row.style.backgroundColor = "#4A4E91";
+    row.innerHTML = 'Contrast The Screen Better';
+  } else if (cmd === "SFLAT") {
+    row.style.backgroundColor = "#4A4E91";
+    row.innerHTML = 'Remove The Extra Contrast';
+  } else if (cmd === "VAR") {
+    row.style.backgroundColor = "#B85A19";
+    row.innerHTML = 'Create A Variable With The Name <input placeholder="Var"> And Make It Eqaul <input placeholder="X">';
+  } else if (cmd === "RVAR") {
+    row.style.backgroundColor = "#B85A19";
+    row.innerHTML = 'Remove/Delete A Variable Named <input placeholder="Var">';
+  } else if (cmd === "SVAR") {
+    row.style.backgroundColor = "#B85A19";
+    row.innerHTML = 'Make A Variable Named <input placeholder="Var"> Eqaul <input placeholder="X">';
+  } else if (cmd === "NEG") {
+    row.style.backgroundColor = "#B85A19";
+    row.innerHTML = 'Negate/Flip A Variable Named <input placeholder="Var">';
+  } else if (cmd === "XCHG") {
+    row.style.backgroundColor = "#B85A19";
+    row.innerHTML = 'Flip Variable <input placeholder="Var"> with Variable <input placeholder="Var">';
+  } else if (cmd === "VARS") {
+    row.style.backgroundColor = "#B85A19";
+    row.innerHTML = 'List All Variables';
+  } else if (cmd === "LOOP") {
+    row.style.backgroundColor = "#9C6F14";
+    row.innerHTML = 'Loop/Run A File Named <input placeholder="File"> every X <input placeholder="X"> Milliseconds';
+  } else if (cmd === "STOP") {
+    row.style.backgroundColor = "#9C6F14";
+    row.innerHTML = 'Stop Any Active Loop';
+  } else if (cmd === "CLEARKEYS") {
+    row.style.backgroundColor = "#6B3FA0";
+    row.innerHTML = 'Clear All Keybinds';
+  } else if (cmd === "KBD") {
+    row.style.backgroundColor = "#6B3FA0";
+    row.innerHTML = 'Show/Enable On Screen Keyboard';
+  } else if (cmd === "NKBD") {
+    row.style.backgroundColor = "#6B3FA0";
+    row.innerHTML = 'Hide/Disable On Screen Keyboard';
+  } else if (cmd === "//") {
+    row.style.backgroundColor = "#6B3FA0";
+    row.innerHTML = '------------------------<input placeholder="COMMENT">------------------------';
+  } else if (cmd === "ONKEY") {
+    row.style.backgroundColor = "#6B3FA0";
+    row.innerHTML = 'When key <input placeholder="key"> is <input placeholder="action"> run <div class="nest" style="width:50%; min-height:26px; background:#111; padding:5px; margin-top:4px; border-radius:4px;"></div>';
+  } else if (cmd === "REPEAT") {
+    row.style.backgroundColor = "#9C6F14";
+    row.innerHTML = 'Repeat <input placeholder="times"> times: <div class="nest" style="width:50%; min-height:26px; background:#111; padding:5px; margin-top:4px; border-radius:4px;"></div>';
+  } else if (cmd === "WAIT") {
+    row.style.backgroundColor = "#9C6F14";
+    row.innerHTML = 'Wait <input placeholder="ms"> Ms Then Run <div class="nest" style="width:50%; min-height:26px; background:#111; padding:5px; margin-top:4px; border-radius:4px;"></div>';
+  }  else if (cmd === "IF") {
+    row.style.backgroundColor = "#9C6F14";
+    row.style.flexWrap = "wrap";
+    row.innerHTML = 'If <input placeholder="var"> <input placeholder="=,!=,>,<,<=,>=,*,/,%"> <input placeholder="val"> <div class="nest" style="width:50%; min-height:26px; background:#111; padding:5px; margin-top:4px; border-radius:4px;"></div>';
+  } else if (cmd === "LOG") {
+    row.style.backgroundColor = "#454D59";
+    row.innerHTML = 'Log Text <input placeholder="Text">';
+  } else if (cmd === "CLEAR") {
+    row.style.backgroundColor = "#454D59";
+    row.innerHTML = 'Clears The Terminal Text';
+  } else if (cmd === "BUILD") {
+    row.style.backgroundColor = "#454D59";
+    row.innerHTML = 'Build A File With The Name <input placeholder="Name">';
+  } else if (cmd === "EXIT") {
+    row.style.backgroundColor = "#454D59";
+    row.innerHTML = 'Exit A File';
+  } else if (cmd === "READ") {
+    row.style.backgroundColor = "#454D59";
+    row.innerHTML = 'Print File With The Name <input placeholder="Name">';
+  } else if (cmd === "EDIT") {
+    row.style.backgroundColor = "#454D59";
+    row.innerHTML = 'Edit A File With The Name <input placeholder="Name">';
+  } else if (cmd === "DELETE") {
+    row.style.backgroundColor = "#454D59";
+    row.innerHTML = 'Delete The Last Line In A File';
+  } else if (cmd === "RUN") {
+    row.style.backgroundColor = "#454D59";
+    row.innerHTML = 'Run A File With The Name <input placeholder="Name">';   
+  } else if (cmd === "WBUILD") {
+    row.style.backgroundColor = "#454D59";
+    row.innerHTML = 'Build A File With The Name <input placeholder="Name"> In A Full Editor';
+  } else if (cmd === "WEDIT") {
+    row.style.backgroundColor = "#454D59";
+    row.innerHTML = 'Edit A File With The Name <input placeholder="Name"> In A Full Editort';
+  } else if (cmd === "RENAME") {
+    row.style.backgroundColor = "#454D59";
+    row.innerHTML = 'Rename A File With The Name <input placeholder="Name"> To The Name <input placeholder="Name">';     
+  } else if (cmd === "LIST") {
+    row.style.backgroundColor = "#454D59";
+    row.innerHTML = 'List All File Names';
+  } else if (cmd === "DELFILE") {
+    row.style.backgroundColor = "#454D59";
+    row.innerHTML = 'Delete A File With The Name <input placeholder="Name">';
+  } else if (cmd === "EXPORT") {
+    row.style.backgroundColor = "#454D59";
+    row.innerHTML = 'Export A File With The Name <input placeholder="Name">';
+  } else if (cmd === "IMPORT") {
+    row.style.backgroundColor = "#454D59";
+    row.innerHTML = 'Import A File';
+  } else if (cmd === "WRITE") {
+    row.style.backgroundColor = "#454D59";
+    row.innerHTML = 'Write A Command To A File With The Name <input placeholder="Name"> Command: <div class="nest" style="width:50%; min-height:26px; background:#111; padding:5px; margin-top:4px; border-radius:4px;"></div>';
+  } else if (cmd === "BBUILD") {
+    row.style.backgroundColor = "#454D59";
+    row.innerHTML = 'Build A File With The Name <input placeholder="Name"> In A Full Block Editor';
+  } else if (cmd === "BEDIT") {
+    row.style.backgroundColor = "#454D59";
+    row.innerHTML = 'Edit A File With The Name <input placeholder="Name"> In A Full Block Editort';
+  } else if (cmd === "STORE") {
+    row.style.backgroundColor = "#556B2F";
+    row.innerHTML = 'Store A Object With The Name <input placeholder="Name"> And Sets Its Size To <input placeholder="Size">';
+  } else if (cmd === "MEM") {
+    row.style.backgroundColor = "#556B2F";
+    row.innerHTML = 'Check RAM Usage And Stored Objects';
+  } else if (cmd === "SCLEAR") {
+    row.style.backgroundColor = "#556B2F";
+    row.innerHTML = 'Clear The RAM';
+  } else if (cmd === "SMM") {
+    row.style.backgroundColor = "#556B2F";
+    row.innerHTML = 'Set Max Storage To <input placeholder="Value">';  
+  } else if (cmd === "ARY") {
+    row.style.backgroundColor = "#A63434";
+    row.innerHTML = 'Create A Array With The Name <input placeholder="Name">';
+  } else if (cmd === "APV") {
+    row.style.backgroundColor = "#A63434";
+    row.innerHTML = 'Push A Value Into A Array With The Name <input placeholder="Name"> Value <input placeholder="Value">';
+  } else if (cmd === "AGV") {
+    row.style.backgroundColor = "#A63434";
+    row.innerHTML = 'Grab A Value In A Array With The Name <input placeholder="Name"> At Index <input placeholder="Index"> And Put It In A Variable With The Name <input placeholder="Var">';
+  } else if (cmd === "RARY") {
+    row.style.backgroundColor = "#A63434";
+    row.innerHTML = 'Remove/Delete A Array With The Name <input placeholder="Name">';
+  } else if (cmd === "ASV") {
+    row.style.backgroundColor = "#A63434";
+    row.innerHTML = 'Set A Value In A Array With The Name <input placeholder="Name"> At Index <input placeholder="Index"> To Value <input placeholder="Value">';
+  } else if (cmd === "ARV") {
+    row.style.backgroundColor = "#A63434";
+    row.innerHTML = 'Remove A Value In A Array With The Name <input placeholder="Name"> At Index <input placeholder="Index">';
+  } else if (cmd === "PBUILD") {
+    row.style.backgroundColor = "#556B2F";
+    row.innerHTML = 'Build A Sprite/Image With The Name <input placeholder="Name">';  
+  } else if (cmd === "PEDIT") {
+    row.style.backgroundColor = "#A63434";
+    row.innerHTML = 'Edit A Sprite/Image With The Name <input placeholder="Name">';
+  } else if (cmd === "PRENAME") {
+    row.style.backgroundColor = "#A63434";
+    row.innerHTML = 'Rename A Sprite/Image With The Name <input placeholder="Name"> To The Name <input placeholder="Name">';
+  } else if (cmd === "PDRAW") {
+    row.style.backgroundColor = "#A63434";
+    row.innerHTML = 'Draw A Sprite/Image At X <input placeholder="X"> And Y <input placeholder="Y"> With The Name <input placeholder="Name">';
+  } else if (cmd === "DELIMG") {
+    row.style.backgroundColor = "#A63434";
+    row.innerHTML = 'Remove/Delete A Sprite/Image With The Name <input placeholder="Name">';
+  } else if (cmd === "PLIST") {
+    row.style.backgroundColor = "#A63434";
+    row.innerHTML = 'List All Sprites/Images';
+  } 
+
+
+  // Delete button for this block
+  let inputs = row.getElementsByTagName("input");
+  for (let i = 0; i < inputs.length; i++) {
+    inputs[i].style.minWidth = "0";
+    inputs[i].style.flex = "1 1 35px";
+  }
+  let nest = row.querySelector(".nest");
+  if (nest) {
+    nest.onclick = function(e) {
+      e.stopPropagation();
+      setActive(nest);
+    };
+  }
+  let MoveUp = document.createElement("button");
+  MoveUp.textContent = "▲";
+  MoveUp.style.marginLeft = "auto";
+  MoveUp.onclick = function() { row.parentNode.insertBefore(row, row.previousElementSibling); };
+  row.appendChild(MoveUp);
+  let MoveDown = document.createElement("button");
+  MoveDown.textContent = "▼";
+  MoveDown.onclick = function() { row.parentNode.insertBefore(row.nextElementSibling, row); };
+  row.appendChild(MoveDown);
+  let delBtn = document.createElement("button");
+  delBtn.textContent = "X";
+  delBtn.onclick = function() { row.remove(); };
+  row.appendChild(delBtn);
+
+  blockWorkspace.appendChild(row);
+  activeBox.appendChild(row);
+}
+
+function readRow(row) {
+  let parts = [row.dataset.cmd];
+  let inputs = row.querySelectorAll(":scope > input");
+  for (let i = 0; i < inputs.length; i++) {
+    parts.push(inputs[i].value.trim());
+  }
+  let nest = row.querySelector(":scope > .nest");
+  if (nest && nest.children.length > 0) {
+    let innerLines = [];
+    for (let i = 0; i < nest.children.length; i++) {
+      innerLines.push(readRow(nest.children[i]));
+    }
+    parts.push(innerLines.join("; "));
+  }
+  return parts.join(" ");
+}
+
+function saveBlocks() {
+  let lines = [];
+  for (let i = 0; i < blockWorkspace.children.length; i++) {
+    lines.push(readRow(blockWorkspace.children[i]));
+  }
+  let fileName = Files[SelectedFileIndex].split("|")[0];
+  Files[SelectedFileIndex] = fileName + "|" + lines.join("\n");
+  closeBlockEditor();
+  printLine("Saved file: " + fileName);
+}
+
+function closeBlockEditor() {
+  blockEditor.style.display = "none";
+  output.style.display = "block";
+  cmdInput.style.display = "block";
+  cmdInput.focus();
+}
+function loadLineToBlock(lineText, targetBox) {
+  setActive(targetBox);
+  let tokens = lineText.split(" ");
+  let cmd = tokens[0];
+  addBlock(cmd);
+
+  let row = targetBox.lastElementChild;
+  let inputs = row.querySelectorAll(":scope > input");
+  let nest = row.querySelector(":scope > .nest");
+
+  for (let i = 0; i < inputs.length; i++) {
+    if (i === inputs.length - 1 && !nest && tokens.length > i + 1) {
+      inputs[i].value = tokens.slice(i + 1).join(" ");
+    } else if (tokens[i + 1] !== undefined) {
+      inputs[i].value = tokens[i + 1];
+    }
+  }
+
+  if (nest && tokens.length > inputs.length + 1) {
+    let innerText = tokens.slice(inputs.length + 1).join(" ");
+    let innerCmds = innerText.split(";");
+    for (let j = 0; j < innerCmds.length; j++) {
+      if (innerCmds[j].trim() !== "") {
+        loadLineToBlock(innerCmds[j].trim(), nest);
+      }
+    }
+  }
+}
+function filterBlocks(cat) {
+  let btns = document.getElementById("blockPalette").getElementsByTagName("button");
+  for (let i = 0; i < btns.length; i++) {
+    if (cat === "ALL" || btns[i].dataset.cat === cat) {
+      btns[i].style.display = "inline-block";
+    } else {
+      btns[i].style.display = "none";
+    }
+  }
+}
+
   </script>
 
 </body>
