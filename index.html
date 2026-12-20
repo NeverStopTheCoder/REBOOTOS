@@ -233,6 +233,7 @@ Type HELP or ? to see available commands or ?? to see Advanced Commands.
     <button data-cat="logic&loops" style="background:#9C6F14; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('REPEAT')">+ REAPEAT X COMMAND X TIMES</button>
     <button data-cat="logic&loops" style="background:#9C6F14; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('WAIT')">+ WAIT X MILLISECONDS BEFORE RUNNING X COMMAND</button>
     <button data-cat="logic&loops" style="background:#9C6F14; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('IF')">+ IF CONDITION THEN RUN COMMAND</button>
+    <button data-cat="files&system" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SLOG')">+ SHOW/HIDE OUTPUT LOG</button>
     <button data-cat="files&system" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('LOG')">+ LOG TEXT</button>
     <button data-cat="files&system" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('CLEAR')">+ CLEAR TERMIANL TEXT</button>
     <button data-cat="files&system" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('BUILD')">+ BUILD A FILE</button>
@@ -320,6 +321,7 @@ background-size: 16px 16px;
     let inFile = false
     let SelectedFileIndex = 0
     let SelectedSpriteIndex = 0
+    let ShowOutPutLog = true
     let blockWorkspace = document.getElementById("blockWorkspace");
     let blockEditor = document.getElementById("blockEditor");
     let activeBox = blockWorkspace;
@@ -599,6 +601,7 @@ printLine(" " + rawCommand);
         printLine("--------------TERMINAL Commands--------------");
         printLine("  LOG <value>          - Prints The value");
         printLine("  CLEAR                - Clear terminal text");
+        printLine("  SLOG <value>         - Put true or false and it controls if the commands will output info (errors dont count)");
         printLine("---------------------------------------------");
         printLine("  NOTE: Any command that runs another command (IF, ONKEY, REPEAT, WAIT, WRITE) must be first on the line when using ;");
       } else if (cmd === "??") {
@@ -1303,7 +1306,9 @@ printLine(" " + rawCommand);
     let hex = getValue(parts[1])
     ctx.fillStyle = hex;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (ShowOutPutLog == true) {
     printLine("Set Background Color To " + hex);
+    }
   //WAIT COMMAND
   } else if (cmd === "WAIT") {
     let ms = Number(getValue(parts[1]));
@@ -1866,7 +1871,7 @@ printLine(" " + rawCommand);
       activeBox = blockWorkspace;
       blockEditor.style.display = "block"
       setActive(blockWorkspace);
-    //UNKNOWN COMMAND
+    //BEDIT COMMAND
         } else if (cmd === "BEDIT") {
       let name = parts[1];
       if (!name) {
@@ -1902,6 +1907,21 @@ printLine(" " + rawCommand);
         }
       }
       setActive(blockWorkspace);
+    //SLOG COMMAND
+    } else if (cmd === "SLOG") {
+    let value = getValue(parts[1]);
+    if (value !== "true" && value !== "false") {
+    printLine("ERROR: Use SLOG <value> (Example: SLOG true or false)");
+    return;
+    }
+    if (value === "true") {
+    ShowOutPutLog = true;
+    }
+    if (value === "false") {
+    ShowOutPutLog = false;
+    }
+    printLine("Showing Command Logs: " + ShowOutPutLog);
+    //UNKNOWN COMMAND
     } else {
     printLine("UNKNOWN COMMAND: " + cmd + " (Type HELP or ? or ??)");
     }
@@ -2136,6 +2156,9 @@ kbdDiv.addEventListener("pointerup", function (e) {
   } else if (cmd === "//") {
     row.style.backgroundColor = "#454D59";
     row.innerHTML = '------------------------<input placeholder="COMMENT">------------------------';
+  } else if (cmd === "SLOG") {
+    row.style.backgroundColor = "#454D59";
+    row.innerHTML = 'Set Show OutPut Log To <input placeholder="true or false">';
   } else if (cmd === "ONKEY") {
     row.style.backgroundColor = "#6B3FA0";
     row.innerHTML = 'When key <input placeholder="key"> is <input placeholder="action"> run <div class="nest" style="width:50%; min-height:26px; background:#111; padding:5px; margin-top:4px; border-radius:4px;"></div>';
