@@ -163,7 +163,7 @@
   <!-- Terminal View -->
   <div id="terminal-view">
     <div id="output">REBOOT VIRTUAL TERMINAL READY.
-Type HELP or ? to see available commands.
+Type HELP or ? to see available commands or ?? to see Advanced Commands.
 ----------------------------------------
 </div>
       <button style="height: 20px; margin-bottom: 5px; display: none;" id="S-Btn" onclick="SaveFile()">SAVE & EXIT</button>
@@ -335,7 +335,7 @@ if (input.includes("*")) {
     runCommand("CLEAR");
     printLine("Saved file: " + fileName);
     printLine("REBOOT VIRTUAL TERMINAL READY.")
-    printLine("Type HELP or ? to see available commands.")
+    printLine("Type HELP or ? to see available commands or ?? to see Advanced Commands.")
     printLine("----------------------------------------")
     cmdInput.focus();
     }
@@ -348,7 +348,7 @@ if (input.includes("*")) {
     runCommand("CLEAR");
     printLine("Saved Image: " + imageName);
     printLine("REBOOT VIRTUAL TERMINAL READY.")
-    printLine("Type HELP or ? to see available commands.")
+    printLine("Type HELP or ? to see available commands or ?? to see Advanced Commands.")
     printLine("----------------------------------------")
     cmdInput.focus();
     }
@@ -484,6 +484,10 @@ printLine(" " + rawCommand);
         printLine("--------------TERMINAL Commands--------------");
         printLine("  LOG <value>          - Prints The value");
         printLine("  CLEAR                - Clear terminal text");
+        printLine("---------------------------------------------");
+        printLine("  NOTE: Any command that runs another command (IF, ONKEY, REPEAT, WAIT, WRITE) must be first on the line when using ;");
+      } else if (cmd === "??") {
+        printLine("Advanced Commands:");
         printLine("--------------ARRAY Commands--------------");
         printLine("  ARY <name>           - Create a Array");
         printLine("  APV <name> <value>   - Push a value into a Array");
@@ -497,11 +501,8 @@ printLine(" " + rawCommand);
         printLine("  PRENAME <oldname> <newname> - Rename a Sprite");
         printLine("  PDRAW <x> <y> <image>       - Draw a Image on screen");
         printLine("  DELIMG <name>               - Delete a Image");
-        printLine("---------------------------------------------");
-        printLine("  NOTE: Any command that runs another command (IF, ONKEY, REPEAT, WAIT, WRITE) must be first on the line when using ;");
-      } 
         //STORE COMMAND
-      else if (cmd === "STORE") {
+     } else if (cmd === "STORE") {
         let name = parts[1];
         let size = Number(parts[2]);
 
@@ -1760,7 +1761,7 @@ printLine(" " + rawCommand);
         runCommand("CLEAR");
         printLine("Saved file: " + fileName);
         printLine("REBOOT VIRTUAL TERMINAL READY.")
-        printLine("Type HELP or ? to see available commands.")
+        printLine("Type HELP or ? to see available commands or ?? to see Advanced Commands.")
         printLine("----------------------------------------")
         cmdInput.focus();
       }
