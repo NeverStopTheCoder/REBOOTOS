@@ -501,6 +501,8 @@ printLine(" " + rawCommand);
         printLine("  PRENAME <oldname> <newname> - Rename a Sprite");
         printLine("  PDRAW <x> <y> <image>       - Draw a Image on screen");
         printLine("  DELIMG <name>               - Delete a Image");
+        printLine("  PLIST                       - List the names of all Sprites/Images");
+        
         //STORE COMMAND
      } else if (cmd === "STORE") {
         let name = parts[1];
@@ -1713,6 +1715,18 @@ printLine(" " + rawCommand);
     Sprites.splice(i,1); return; 
     } 
     }
+    //PLIST COMMAND
+    } else if (cmd === "PLIST") {
+    let ImageParts = 0
+    if (Sprites.length === 0) { 
+    printLine("No Images saved."); 
+    return; 
+    }
+    for (let i = 0; i < Sprites.length; i++) {
+    ImageParts = Sprites[i].split("|")
+    printLine(" - " + ImageParts);
+    }
+
     //UNKNOWN COMMAND
     } else {
     printLine("UNKNOWN COMMAND: " + cmd + " (Type HELP or ?)");
