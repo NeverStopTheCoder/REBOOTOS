@@ -347,7 +347,10 @@ background-size: 16px 16px;
     let blockWorkspace = document.getElementById("blockWorkspace");
     let blockEditor = document.getElementById("blockEditor");
     let activeBox = blockWorkspace;
+    let activeBlock = blockWorkspace;
     function setActive(box) {
+    activeBlock.style.outline = "none";
+    activeBlock = blockWorkspace;
     activeBox.style.outline = "none";
     activeBox = box;
     if (activeBox !== blockWorkspace) activeBox.style.outline = "2px solid #00ff66";
@@ -2423,6 +2426,12 @@ kbdDiv.addEventListener("pointerup", function (e) {
       setActive(nest);
     };
   }
+  row.onclick = function(e) {
+    if (e.target === row) {
+     e.stopPropagation();
+     setActiveBlock(row);
+    }
+  };
   let MoveUp = document.createElement("button");
   MoveUp.textContent = "▲";
   MoveUp.style.marginLeft = "auto";
@@ -2434,12 +2443,23 @@ kbdDiv.addEventListener("pointerup", function (e) {
   row.appendChild(MoveDown);
   let delBtn = document.createElement("button");
   delBtn.textContent = "X";
-  delBtn.onclick = function() { row.remove(); };
-  row.appendChild(delBtn);     
-  blockWorkspace.appendChild(row);
+  delBtn.onclick = function() { activeBlock = blockWorkspace; row.remove(); };
+  row.appendChild(delBtn); 
+  //blockWorkspace.appendChild(row);
+  if (activeBlock !== blockWorkspace) {
+  activeBlock.parentNode.insertBefore(row, activeBlock.nextSibling);
+  } else {
   activeBox.appendChild(row);
+  }
 }
-
+function setActiveBlock(block) {
+activeBox.style.outline = "none";
+activeBox = blockWorkspace;
+activeBlock.style.outline = "none";
+activeBlock = block;
+if (activeBlock !== blockWorkspace) activeBlock.style.outline = "2px solid #00ff66";
+} 
+      
 function readRow(row) {
   let parts = [row.dataset.cmd];
   let inputs = row.querySelectorAll(":scope > input");
@@ -2512,6 +2532,7 @@ function filterBlocks(cat) {
     }
   }
 }
+
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js");
 }
