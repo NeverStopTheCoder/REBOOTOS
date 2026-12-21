@@ -186,6 +186,7 @@ Type HELP or ? to see available commands or ?? to see Advanced Commands.
   <button onclick="filterBlocks('events&sound')" style="background:#6B3FA0; color:#fff; padding:2px 6px; border-radius:4px;">Events & Sound</button>
   <button onclick="filterBlocks('files&system')" style="background:#454D59; color:#fff; padding:2px 6px; border-radius:4px;">Files & System</button>
   <button onclick="filterBlocks('simulateCommands')" style="background:#556B2F; color:#fff; padding:2px 6px; border-radius:4px;">Simulate Commands</button>
+  <button onclick="filterBlocks('funcs')" style="background:#B8336A; color:#fff; padding:2px 6px; border-radius:4px;">Functions</button>
 </div>
 
   <!-- Palette: Copy this button to add more blocks later! -->
@@ -268,6 +269,9 @@ Type HELP or ? to see available commands or ?? to see Advanced Commands.
     <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PDRAW')">+ DRAW A SPRITE/IMAGE</button>
     <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('DELIMG')">+ DELETE/REMOVE A SPRITE/IMAGE</button>
     <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PLIST')">+ LIST ALL SPRITES/IMAGES</button>
+    <button data-cat="funcs" style="background:#B8336A; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('FUNC')">+ CREATE A FUNCTION</button>
+    <button data-cat="funcs" style="background:#B8336A; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('CALL')">+ CALL A FUNCTION</button>
+    <button data-cat="funcs" style="background:#B8336A; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('RFUNC')">+ REMOVE/DELETE A FUNCTION</button>
   </div>
   <!-- Workspace where added blocks appear -->
   <div id="blockWorkspace"></div>
@@ -310,6 +314,7 @@ background-size: 16px 16px;
     let KeysDown = [];
     let Arrays = [];
     let Sprites = [];
+    let Functions = [];
     let gameLoop = null;
     let CurrentFile = "";
     let CurrentLine = 0;
@@ -513,7 +518,7 @@ printLine(" " + rawCommand);
      function runCommand(commandText) {
       // Split the typed command by spaces into an array of words
       let upper = commandText.trim().toUpperCase();
-      if (commandText.includes(";") && !upper.startsWith("IF ") && !upper.startsWith("ONKEY ") && !upper.startsWith("REPEAT ") && !upper.startsWith("WAIT ") && !upper.startsWith("WRITE ")) {
+      if (commandText.includes(";") && !upper.startsWith("IF ") && !upper.startsWith("ONKEY ") && !upper.startsWith("REPEAT ") && !upper.startsWith("WAIT ") && !upper.startsWith("WRITE ") && !upper.startsWith("FUNC ")) {
       let subCommands = commandText.split(";");
       for (let i = 0; i < subCommands.length; i++) {
       runCommand(subCommands[i].trim());
@@ -597,13 +602,17 @@ printLine(" " + rawCommand);
         printLine("  // <value>           - Make a Comment");
         printLine("  BEEP <freq> <ms>     - Plays a sound (e.g. BEEP 520 80)");
         printLine("  WAIT <ms> <command>  - WAIT X ms until you run this commnad (e.g. WAIT 2000 BEEP 520 80) (must be first if used with ;)");
-        printLine("  ;                    - Separates or joins Commands on the same line if used with IF or ONKEY or REPEAT or WAIT or WRITE that command has to be first");
+        printLine("  ;                    - Separates or joins Commands on the same line if used with IF or ONKEY or REPEAT or WAIT or WRITE or FUNC that command has to be first");
         printLine("--------------TERMINAL Commands--------------");
         printLine("  LOG <value>          - Prints The value");
         printLine("  CLEAR                - Clear terminal text");
         printLine("  SLOG <value>         - Put true or false and it controls if the commands will output info (errors dont count)");
+        printLine("--------------FUNCTION Commands--------------");
+        printLine("  FUNC <name> <command> - Create a Function");
+        printLine("  CALL <name>          - Call a Function");
+        printLine("  RFUNC <name>         - Remove/Delete a Function");
         printLine("---------------------------------------------");
-        printLine("  NOTE: Any command that runs another command (IF, ONKEY, REPEAT, WAIT, WRITE) must be first on the line when using ;");
+        printLine("  NOTE: Any command that runs another command (IF, ONKEY, REPEAT, WAIT, WRITE, FUNC) must be first on the line when using ;");
       } else if (cmd === "??") {
         printLine("Advanced Commands:");
         printLine("--------------ARRAY Commands--------------");
@@ -1921,6 +1930,51 @@ printLine(" " + rawCommand);
     ShowOutPutLog = false;
     }
     printLine("Showing Command Logs: " + ShowOutPutLog);
+    //FUNC COMMAND
+    } else if (cmd === "FUNC") {
+    let name = parts[1];
+    let Command = parts.slice(2).join(" ");
+    if (!name || !Command) {
+    printLine("ERROR: Use FUNC <name> <command> (Example: FUNC Jump SUB y 5)");
+    return;
+    }
+    for (let i = 0; i < Functions.length; i++) {
+    if (Functions[i].startsWith(name + "|")) {
+        printLine("ERROR: A Function With That Name Already Exists");
+        return;
+    }
+    }
+    Functions.push(name + "|" + Command)
+    printLine("Saved " + name);
+    //CALL COMMAND
+    } else if (cmd === "CALL") {
+    let name = parts[1];
+    if (!name) {
+    printLine("ERROR: Use CALL <name> (Example: CALL Jump)");
+    return;
+    }
+    for (let i = 0; i < Functions.length; i++) {
+    if (Functions[i].startsWith(name + "|")) {
+        let Func = Functions[i].split("|");
+        let Fparts = Func[1];
+        runCommand(Fparts);
+        return;
+    }
+    }
+    printLine("ERROR: Function '" + name + "' not found.");
+    //RFUNC COMMAND
+    } else if (cmd === "RFUNC") {
+    let name = parts[1];
+    if (!name) {
+    printLine("ERROR: Use RFUNC <name> (Example: RFUNC Jump)");
+    return;
+    }
+    for (let i = 0; i < Functions.length; i++) { 
+    if (Functions[i].startsWith(name + "|")) { 
+    Functions.splice(i,1); return; 
+    } 
+    }
+    //alert(Variables)
     //UNKNOWN COMMAND
     } else {
     printLine("UNKNOWN COMMAND: " + cmd + " (Type HELP or ? or ??)");
@@ -2274,6 +2328,15 @@ kbdDiv.addEventListener("pointerup", function (e) {
   } else if (cmd === "PLIST") {
     row.style.backgroundColor = "#157A6E";
     row.innerHTML = 'List All Sprites/Images';
+  } else if (cmd === "FUNC") {
+    row.style.backgroundColor = "#B8336A";
+    row.innerHTML = 'Create A Function With The Name <input placeholder="Name"> And Make It Run <div class="nest" style="width:50%; min-height:26px; background:#111; padding:5px; margin-top:4px; border-radius:4px;"></div>';
+  } else if (cmd === "CALL") {
+    row.style.backgroundColor = "#B8336A";
+    row.innerHTML = 'Call/Run A Function With The Name <input placeholder="Name">';
+  } else if (cmd === "RFUNC") {
+    row.style.backgroundColor = "#B8336A";
+    row.innerHTML = 'Remove/Delete A Function With The Name <input placeholder="Name">';
   } 
 
 
@@ -2303,7 +2366,6 @@ kbdDiv.addEventListener("pointerup", function (e) {
   delBtn.textContent = "X";
   delBtn.onclick = function() { row.remove(); };
   row.appendChild(delBtn);
-
   blockWorkspace.appendChild(row);
   activeBox.appendChild(row);
 }
