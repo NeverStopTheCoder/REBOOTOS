@@ -185,6 +185,7 @@ Type HELP or ? to see available commands or ?? to see Advanced Commands.
   <div style="margin-bottom:10px;">
     <button onclick="saveBlocks()">Save & Exit</button>
   </div>
+          
   <!-- Color Key -->
 <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; font-size:12px;">
     <button onclick="filterBlocks('ALL')" style="background:#333; color:#fff; border:none; padding:3px 8px; border-radius:4px;">All</button>
@@ -284,6 +285,7 @@ Type HELP or ? to see available commands or ?? to see Advanced Commands.
     <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PDRAW')">+ DRAW A SPRITE/IMAGE</button>
     <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('DELIMG')">+ DELETE/REMOVE A SPRITE/IMAGE</button>
     <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PLIST')">+ LIST ALL SPRITES/IMAGES</button>
+    <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PDUP')">+ DUPLICATE A SPRITE/IMAGE</button>
     <button data-cat="funcs" style="background:#B8336A; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('FUNC')">+ CREATE A FUNCTION</button>
     <button data-cat="funcs" style="background:#B8336A; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('CALL')">+ CALL A FUNCTION</button>
     <button data-cat="funcs" style="background:#B8336A; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('RFUNC')">+ REMOVE/DELETE A FUNCTION</button>
@@ -382,7 +384,7 @@ background-size: 16px 16px;
 // 1. Fade IN right after the page opens
 let bootFadeIn = setTimeout(function() {
   bootContent.style.opacity = "1";
-}, 100);
+}, 500);
 
 // 2. Fade OUT after 1.5 seconds
 let bootFadeOut = setTimeout(function() {
@@ -402,6 +404,7 @@ function skipBoot() {
   bootScreen.style.display = "none";
   cmdInput.focus();
 }
+
     // 2. How Switching Between Terminal and Screen Works
     function toggleMode() {
       if (showingScreen === false) {
@@ -669,6 +672,7 @@ printLine(" " + rawCommand);
         printLine("  PDRAW <x> <y> <image>       - Draw a Image on screen");
         printLine("  DELIMG <name>               - Delete a Image");
         printLine("  PLIST                       - List the names of all Sprites/Images");
+        printLine("  PDUP <name> <name>          - Duplicates a Sprite Image and saves it as another name");
         
         //STORE COMMAND
      } else if (cmd === "STORE") {
@@ -2015,6 +2019,26 @@ printLine(" " + rawCommand);
     } 
     }
     //alert(Variables)
+    //PDUP COMMAND
+    } else if (cmd === "PDUP") {
+    let name = parts[1];
+    let name2 = parts[2];
+    if (!name || !name2) {
+    printLine("ERROR: Use PDUP <name> <name> (Example: PDUP MyImage MyImage2)");
+    return;
+    }
+    for (let i = 0; i < Sprites.length; i++) { 
+    if (Sprites[i].startsWith(name + "|")) { 
+    let SParts = Sprites[i].split("|")
+    let USParts = SParts[0] 
+    USParts = name2
+    Sprites.push(USParts + "|" + USParts[1])
+    printLine("Added Sprite '" + name2 + "' to Sprites.");
+    return;
+    } 
+    }
+    printLine("ERROR: Sprite '" + name + "' not found.");
+    //alert(Variables)
     //UNKNOWN COMMAND
     } else {
     printLine("UNKNOWN COMMAND: " + cmd + " (Type HELP or ? or ??)");
@@ -2368,6 +2392,9 @@ kbdDiv.addEventListener("pointerup", function (e) {
   } else if (cmd === "PLIST") {
     row.style.backgroundColor = "#157A6E";
     row.innerHTML = 'List All Sprites/Images';
+  } else if (cmd === "PDUP") {
+    row.style.backgroundColor = "#157A6E";
+    row.innerHTML = 'Duplicate A Sprite/Image With The Name <input placeholder="Name"> And Give It The Name <input placeholder="Name">';
   } else if (cmd === "FUNC") {
     row.style.backgroundColor = "#B8336A";
     row.innerHTML = 'Create A Function With The Name <input placeholder="Name"> And Make It Run <div class="nest" style="min-width: 180px; width: 100%; flex: 1 1 100%; box-sizing: border-box; min-height:26px; background:#111; padding:5px; margin-top:4px; border-radius:4px;"></div>';
@@ -2408,7 +2435,7 @@ kbdDiv.addEventListener("pointerup", function (e) {
   let delBtn = document.createElement("button");
   delBtn.textContent = "X";
   delBtn.onclick = function() { row.remove(); };
-  row.appendChild(delBtn);
+  row.appendChild(delBtn);     
   blockWorkspace.appendChild(row);
   activeBox.appendChild(row);
 }
