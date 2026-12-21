@@ -2374,7 +2374,10 @@ kbdDiv.addEventListener("pointerup", function (e) {
   } else if (cmd === "RFUNC") {
     row.style.backgroundColor = "#B8336A";
     row.innerHTML = 'Remove/Delete A Function With The Name <input placeholder="Name">';
-  } 
+  } else {
+    row.style.backgroundColor = "#64748B";
+    row.innerHTML = `UNKNOW BLOCK/COMMAND '${cmd}' `;
+  }
 
 
   // Delete button for this block
