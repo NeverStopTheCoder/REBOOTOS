@@ -2441,6 +2441,16 @@ kbdDiv.addEventListener("pointerup", function (e) {
   MoveDown.textContent = "▼";
   MoveDown.onclick = function() { row.parentNode.insertBefore(row.nextElementSibling, row); };
   row.appendChild(MoveDown);
+  let copyBtn = document.createElement("button");
+  copyBtn.textContent = "Copy";
+  copyBtn.onclick = function(e) {
+  e.stopPropagation();
+  let code = readRow(row);
+  activeBlock = row;
+  activeBox = row.parentNode;
+  loadLineToBlock(code, row.parentNode, true);
+  };
+  row.appendChild(copyBtn); 
   let delBtn = document.createElement("button");
   delBtn.textContent = "X";
   delBtn.onclick = function() { activeBlock = blockWorkspace; row.remove(); };
@@ -2494,13 +2504,13 @@ function closeBlockEditor() {
   cmdInput.style.display = "block";
   cmdInput.focus();
 }
-function loadLineToBlock(lineText, targetBox) {
-  setActive(targetBox);
+function loadLineToBlock(lineText, targetBox, isCopy = false) {
+  if (!isCopy) setActive(targetBox);
   let tokens = lineText.split(" ");
   let cmd = tokens[0];
   addBlock(cmd);
 
-  let row = targetBox.lastElementChild;
+  let row = isCopy ? activeBlock.nextElementSibling : targetBox.lastElementChild;
   let inputs = row.querySelectorAll(":scope > input");
   let nest = row.querySelector(":scope > .nest");
 
@@ -2532,7 +2542,6 @@ function filterBlocks(cat) {
     }
   }
 }
-
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js");
 }
