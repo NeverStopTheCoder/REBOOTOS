@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
 <link rel="icon" href="RebootOS.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="RebootOS.png">
   <meta charset="UTF-8" />
   <title>Reboot</title>
   <style>
@@ -2441,6 +2445,9 @@ function filterBlocks(cat) {
       btns[i].style.display = "none";
     }
   }
+}
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js");
 }
 
   </script>
