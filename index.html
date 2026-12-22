@@ -572,6 +572,45 @@ printLine(" " + rawCommand);
      function runCommand(commandText) {
       // Split the typed command by spaces into an array of words
       let upper = commandText.trim().toUpperCase();
+    if (commandText.includes(":") && !upper.startsWith("ONKEY ") && !upper.startsWith("FUNC ") && !upper.startsWith("WRITE ")) {
+      let tokens = commandText.split(/([;:])/);
+      let depth = 0;
+      let chunks = [""];
+    
+      for (let i = 0; i < tokens.length; i++) {
+        let part = tokens[i];
+        let words = part.trim().toUpperCase().split(" ");
+    
+        // Count every IF, WAIT, or REPEAT keyword in this piece
+        for (let w = 0; w < words.length; w++) {
+          if (words[w] === "IF" || words[w] === "WAIT" || words[w] === "REPEAT") {
+            // Don't count the very first word of the line (that's the outer command itself)
+            if (!(i === 0 && w === 0)) {
+              depth++;
+            }
+          }
+        }
+    
+        if (part === ":") {
+          if (depth > 0) {
+            depth--;
+            chunks[chunks.length - 1] += part; // Keep ':' inside for WAIT/IF to handle later
+          } else {
+            chunks.push(""); // Depth is 0: split here at the top level!
+          }
+        } else {
+          chunks[chunks.length - 1] += part;
+        }
+      }
+    
+      if (chunks.length > 1) {
+        for (let i = 0; i < chunks.length; i++) {
+          if (chunks[i].trim()) runCommand(chunks[i].trim());
+        }
+        return;
+      }
+    }
+
       if (commandText.includes(";") && !upper.startsWith("IF ") && !upper.startsWith("ONKEY ") && !upper.startsWith("REPEAT ") && !upper.startsWith("WAIT ") && !upper.startsWith("WRITE ") && !upper.startsWith("FUNC ")) {
       let subCommands = commandText.split(";");
       for (let i = 0; i < subCommands.length; i++) {
@@ -661,6 +700,7 @@ printLine(" " + rawCommand);
         printLine("  SMODE <mode>         - Change The Sound Mode to 'sine', 'square', 'sawtooth', or 'triangle' (e.g. SMODE sqaure)");
         printLine("  WAIT <ms> <command>  - WAIT X ms until you run this commnad (e.g. WAIT 2000 BEEP 520 80) (must be first if used with ;)");
         printLine("  ;                    - Separates or joins Commands on the same line if used with IF or ONKEY or REPEAT or WAIT or WRITE or FUNC that command has to be first");
+        
         printLine("--------------TERMINAL Commands--------------");
         printLine("  LOG <value>          - Prints The value");
         printLine("  CLEAR                - Clear terminal text");
@@ -2602,14 +2642,25 @@ function readRow(row) {
   }
   let nest = row.querySelector(":scope > .nest");
   if (nest && nest.children.length > 0) {
-    let innerLines = [];
+    let result = "";
     for (let i = 0; i < nest.children.length; i++) {
-      innerLines.push(readRow(nest.children[i]));
+      let childText = readRow(nest.children[i]);
+      if (i === 0) {
+        result = childText;
+      } else {
+        let prevCmd = nest.children[i - 1].dataset.cmd.toUpperCase();
+        if (prevCmd === "IF" || prevCmd === "WAIT" || prevCmd === "REPEAT") {
+          result += " : " + childText;
+        } else {
+          result += " ; " + childText;
+        }
+      }
     }
-    parts.push(innerLines.join("; "));
+    parts.push(result);
   }
   return parts.join(" ");
 }
+
 
 function saveBlocks() {
   let lines = [];
@@ -2630,8 +2681,10 @@ function closeBlockEditor() {
 }
 function loadLineToBlock(lineText, targetBox, isCopy = false) {
   if (!isCopy) setActive(targetBox);
-  let tokens = lineText.split(" ");
+  let tokens = lineText.trim().split(" ");
   let cmd = tokens[0];
+  if (!cmd) return;
+
   addBlock(cmd);
 
   let row = isCopy ? activeBlock.nextElementSibling : targetBox.lastElementChild;
@@ -2648,14 +2701,48 @@ function loadLineToBlock(lineText, targetBox, isCopy = false) {
 
   if (nest && tokens.length > inputs.length + 1) {
     let innerText = tokens.slice(inputs.length + 1).join(" ");
-    let innerCmds = innerText.split(";");
-    for (let j = 0; j < innerCmds.length; j++) {
-      if (innerCmds[j].trim() !== "") {
-        loadLineToBlock(innerCmds[j].trim(), nest);
+    let pieces = innerText.split(/([;:])/);
+    let stack = [nest];
+
+    for (let j = 0; j < pieces.length; j++) {
+      let piece = pieces[j].trim();
+      if (!piece || piece === ";") continue;
+
+      if (piece === ":") {
+        if (stack.length > 1) stack.pop();
+        continue;
+      }
+
+      while (true) {
+        let pTokens = piece.split(" ");
+        let pCmd = pTokens[0];
+        let currentBox = stack[stack.length - 1];
+
+        setActive(currentBox);
+        addBlock(pCmd);
+        let newRow = currentBox.lastElementChild;
+        let pInputs = newRow.querySelectorAll(":scope > input");
+        let pNest = newRow.querySelector(":scope > .nest");
+
+        for (let k = 0; k < pInputs.length; k++) {
+          if (k === pInputs.length - 1 && !pNest && pTokens.length > k + 1) {
+            pInputs[k].value = pTokens.slice(k + 1).join(" ");
+          } else if (pTokens[k + 1] !== undefined) {
+            pInputs[k].value = pTokens[k + 1];
+          }
+        }
+
+        if (pNest && pTokens.length > pInputs.length + 1) {
+          stack.push(pNest);
+          piece = pTokens.slice(pInputs.length + 1).join(" ").trim();
+        } else {
+          break;
+        }
       }
     }
   }
 }
+
 function filterBlocks(cat) {
   let btns = document.getElementById("blockPalette").getElementsByTagName("button");
   for (let i = 0; i < btns.length; i++) {
