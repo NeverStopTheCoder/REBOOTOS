@@ -700,7 +700,7 @@ printLine(" " + rawCommand);
         printLine("  SMODE <mode>         - Change The Sound Mode to 'sine', 'square', 'sawtooth', or 'triangle' (e.g. SMODE sqaure)");
         printLine("  WAIT <ms> <command>  - WAIT X ms until you run this commnad (e.g. WAIT 2000 BEEP 520 80) (must be first if used with ;)");
         printLine("  ;                    - Separates or joins Commands on the same line if used with IF or ONKEY or REPEAT or WAIT or WRITE or FUNC that command has to be first");
-        
+        printLine("  :                    - Steps out of an IF, WAIT, or REPEAT block before running the next command on the same line");
         printLine("--------------TERMINAL Commands--------------");
         printLine("  LOG <value>          - Prints The value");
         printLine("  CLEAR                - Clear terminal text");
