@@ -159,6 +159,7 @@
 </head>
 <body>
 <body>
+<body>
 <div id="bootScreen" onclick="skipBoot()" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999;">
  <div id="bootContent" style="opacity:0; transition:opacity 0.6s; text-align:center; color:#fff;">
     <img src="RebootOS.png" style="width:90px; height:90px; margin-bottom:12px;">
@@ -572,51 +573,29 @@ printLine(" " + rawCommand);
      function runCommand(commandText) {
       // Split the typed command by spaces into an array of words
       let upper = commandText.trim().toUpperCase();
-    if (commandText.includes(":") && !upper.startsWith("ONKEY ") && !upper.startsWith("FUNC ") && !upper.startsWith("WRITE ")) {
-      let tokens = commandText.split(/([;:])/);
-      let depth = 0;
-      let chunks = [""];
-    
-      for (let i = 0; i < tokens.length; i++) {
-        let part = tokens[i];
-        let words = part.trim().toUpperCase().split(" ");
-    
-        // Count every IF, WAIT, or REPEAT keyword in this piece
-        for (let w = 0; w < words.length; w++) {
-          if (words[w] === "IF" || words[w] === "WAIT" || words[w] === "REPEAT") {
-            // Don't count the very first word of the line (that's the outer command itself)
-            if (!(i === 0 && w === 0)) {
-              depth++;
-            }
-          }
-        }
-    
-        if (part === ":") {
-          if (depth > 0) {
-            depth--;
-            chunks[chunks.length - 1] += part; // Keep ':' inside for WAIT/IF to handle later
-          } else {
-            chunks.push(""); // Depth is 0: split here at the top level!
-          }
-        } else {
-          chunks[chunks.length - 1] += part;
-        }
-      }
-    
-      if (chunks.length > 1) {
-        for (let i = 0; i < chunks.length; i++) {
-          if (chunks[i].trim()) runCommand(chunks[i].trim());
-        }
-        return;
-      }
-    }
-
       if (commandText.includes(";") && !upper.startsWith("IF ") && !upper.startsWith("ONKEY ") && !upper.startsWith("REPEAT ") && !upper.startsWith("WAIT ") && !upper.startsWith("WRITE ") && !upper.startsWith("FUNC ")) {
       let subCommands = commandText.split(";");
       for (let i = 0; i < subCommands.length; i++) {
       runCommand(subCommands[i].trim());
       }
       return;
+      }
+      if (commandText.includes(":") && !upper.startsWith("ONKEY ") && !upper.startsWith("FUNC ") && !upper.startsWith("WRITE ")) {
+      let beforeColon = commandText.split(":")[0].toUpperCase();
+      let count = 0
+      let words = beforeColon.split(" ")
+      for (let i = 0; i < words.length; i++) {
+      if (words[i] == "IF" || words[i] == "WAIT" || words[i] == "REPEAT") {
+        count += 1
+      }
+      }
+      if (count === 1) {
+      let subCommands = commandText.split(":");
+      for (let i = 0; i < subCommands.length; i++) {
+      runCommand(subCommands[i].trim());
+      }
+      return;
+      }
       }
       let parts = commandText.split(" ");
       let cmd = parts[0].toUpperCase();
@@ -2642,25 +2621,24 @@ function readRow(row) {
   }
   let nest = row.querySelector(":scope > .nest");
   if (nest && nest.children.length > 0) {
-    let result = "";
+    let innerLines = [];
+    let result = ""
     for (let i = 0; i < nest.children.length; i++) {
-      let childText = readRow(nest.children[i]);
       if (i === 0) {
-        result = childText;
+      result = readRow(nest.children[i])
+      } else if (i > 0) {
+      if (nest.children[i - 1].dataset.cmd.toUpperCase() == "IF" || nest.children[i - 1].dataset.cmd.toUpperCase() == "WAIT" || nest.children[i - 1].dataset.cmd.toUpperCase() == "REPEAT") {
+      result += " : " + readRow(nest.children[i])
       } else {
-        let prevCmd = nest.children[i - 1].dataset.cmd.toUpperCase();
-        if (prevCmd === "IF" || prevCmd === "WAIT" || prevCmd === "REPEAT") {
-          result += " : " + childText;
-        } else {
-          result += " ; " + childText;
-        }
+      result += " ; " + readRow(nest.children[i])
       }
+      }
+      
     }
     parts.push(result);
   }
   return parts.join(" ");
 }
-
 
 function saveBlocks() {
   let lines = [];
@@ -2681,16 +2659,14 @@ function closeBlockEditor() {
 }
 function loadLineToBlock(lineText, targetBox, isCopy = false) {
   if (!isCopy) setActive(targetBox);
-  let tokens = lineText.trim().split(" ");
+  let tokens = lineText.split(" ");
   let cmd = tokens[0];
-  if (!cmd) return;
-
   addBlock(cmd);
 
   let row = isCopy ? activeBlock.nextElementSibling : targetBox.lastElementChild;
   let inputs = row.querySelectorAll(":scope > input");
   let nest = row.querySelector(":scope > .nest");
-
+  let boxStack = [nest];
   for (let i = 0; i < inputs.length; i++) {
     if (i === inputs.length - 1 && !nest && tokens.length > i + 1) {
       inputs[i].value = tokens.slice(i + 1).join(" ");
@@ -2701,48 +2677,40 @@ function loadLineToBlock(lineText, targetBox, isCopy = false) {
 
   if (nest && tokens.length > inputs.length + 1) {
     let innerText = tokens.slice(inputs.length + 1).join(" ");
-    let pieces = innerText.split(/([;:])/);
-    let stack = [nest];
-
-    for (let j = 0; j < pieces.length; j++) {
-      let piece = pieces[j].trim();
-      if (!piece || piece === ";") continue;
-
-      if (piece === ":") {
-        if (stack.length > 1) stack.pop();
-        continue;
-      }
-
+    let innerCmds = innerText.split(/([;:])/);
+    for (let j = 0; j < innerCmds.length; j++) {
+       let piece = innerCmds[j].trim();
+       if (!piece || piece === ";") continue;
+       if (piece === ":") {
+       if (boxStack.length > 1) boxStack.pop();
+       continue;
+       }
       while (true) {
-        let pTokens = piece.split(" ");
-        let pCmd = pTokens[0];
-        let currentBox = stack[stack.length - 1];
-
-        setActive(currentBox);
-        addBlock(pCmd);
-        let newRow = currentBox.lastElementChild;
-        let pInputs = newRow.querySelectorAll(":scope > input");
-        let pNest = newRow.querySelector(":scope > .nest");
-
-        for (let k = 0; k < pInputs.length; k++) {
-          if (k === pInputs.length - 1 && !pNest && pTokens.length > k + 1) {
-            pInputs[k].value = pTokens.slice(k + 1).join(" ");
-          } else if (pTokens[k + 1] !== undefined) {
-            pInputs[k].value = pTokens[k + 1];
-          }
+      let pTokens = piece.split(" ");
+      let pCmd = pTokens[0];
+      let currentBox = boxStack[boxStack.length - 1];
+      setActive(currentBox);
+	  addBlock(pCmd);
+	  let newRow = currentBox.lastElementChild;
+	  let pInputs = newRow.querySelectorAll(":scope > input");
+	  let pNest = newRow.querySelector(":scope > .nest");
+      for (let i = 0; i < pInputs.length; i++) {
+        if (i === pInputs.length - 1 && !pNest && pTokens.length > i + 1) {
+          pInputs[i].value = pTokens.slice(i + 1).join(" ");
+        } else if (pTokens[i + 1] !== undefined) {
+          pInputs[i].value = pTokens[i + 1];
         }
-
-        if (pNest && pTokens.length > pInputs.length + 1) {
-          stack.push(pNest);
-          piece = pTokens.slice(pInputs.length + 1).join(" ").trim();
-        } else {
-          break;
-        }
+      }
+      if (pNest && pTokens.length > pInputs.length + 1) {
+      boxStack.push(pNest);
+      piece = pTokens.slice(pInputs.length + 1).join(" ").trim();
+      } else {
+      break;
+      }
       }
     }
   }
 }
-
 function filterBlocks(cat) {
   let btns = document.getElementById("blockPalette").getElementsByTagName("button");
   for (let i = 0; i < btns.length; i++) {
