@@ -339,6 +339,7 @@ background-size: 16px 16px;
     let Arrays = [];
     let Sprites = [];
     let Functions = [];
+    let MFunctions = [];
     let gameLoop = null;
     let CurrentFile = "";
     let CurrentLine = 0;
@@ -708,6 +709,12 @@ printLine(" " + rawCommand);
         printLine("  DELIMG <name>               - Delete a Image");
         printLine("  PLIST                       - List the names of all Sprites/Images");
         printLine("  PDUP <name> <name>          - Duplicates a Sprite Image and saves it as another name");
+        printLine("--------------EXTENSION Commands--------------");
+        printLine("  MFUNC <name> <inputs|none> <cmd> - Define an extension function (Text Mode Only)");
+        printLine("  MCALL <name> [inputs...]         - Run an installed extension function");
+        printLine("  RMFUNC <name>                    - Remove an installed extension function (Text Mode Only)");
+        printLine("  PKG INSTALL <name>               - Load a package from repo into Terminal (Text Only)");
+        printLine("  PKG URL <link>                   - Load a package from a raw URL (Text Only)");
         
         //STORE COMMAND
      } else if (cmd === "STORE") {
@@ -2172,6 +2179,102 @@ printLine(" " + rawCommand);
     printLine("Button:" + " " + button.id)
     });
     }
+    //MFUNC COMMAND
+    } else if (cmd === "MFUNC") {
+    let name = parts[1];
+    let paramNames = parts[2];
+    let Command = parts.slice(3).join(" ");
+    if (!name || !Command) {
+    printLine("ERROR: Use MFUNC <name> <inputs|none> <command> (Example: MFUNC Jump speed SUB y speed)");
+    return;
+    }
+    for (let i = 0; i < MFunctions.length; i++) {
+    if (MFunctions[i].startsWith(name + "|")) {
+        printLine("ERROR: A Function With That Name Already Exists");
+        return;
+    }
+    }
+    MFunctions.push(name + "|" + paramNames + "|" + Command)
+    printLine("Saved " + name);
+    //MCALL COMMAND
+    } else if (cmd === "MCALL") {
+    let name = parts[1];
+    let inputs = parts.slice(2);
+    if (!name) {
+    printLine("ERROR: Use MCALL <name> (Example: MCALL Jump)");
+    return;
+    }
+    for (let i = 0; i < MFunctions.length; i++) {
+    if (MFunctions[i].startsWith(name + "|")) {
+        let Func = MFunctions[i].split("|");
+        let paramNames = Func[1].split(",");
+        let codeToRun = Func[2];
+        if (Func[1] !== "none") {
+        for (let j = 0; j < paramNames.length; j++) {
+            if (inputs[j] !== undefined) {
+            codeToRun = codeToRun.replaceAll("{" + paramNames[j] + "}", inputs[j]);
+        }
+        }
+        }
+        //printLine("DEBUG: " + codeToRun);
+        let lines = codeToRun.split("&&");
+        for (let k = 0; k < lines.length; k++) {
+        runCommand(lines[k].trim());
+        }
+
+        return;
+    }
+    }
+    printLine("ERROR: Function '" + name + "' not found.");
+    //RMFUNC COMMAND
+    } else if (cmd === "RMFUNC") {
+    let name = parts[1];
+    if (!name) {
+    printLine("ERROR: Use RMFUNC <name> (Example: RMFUNC Jump)");
+    return;
+    }
+    for (let i = 0; i < MFunctions.length; i++) { 
+    if (MFunctions[i].startsWith(name + "|")) { 
+    MFunctions.splice(i,1); return; 
+    } 
+    }
+    //alert(Variables)
+    //PKG COMMAND
+    } else if (cmd === "PKG") {
+    let action = parts[1];
+    let target = parts[2];
+    if (!action || !target) {
+        printLine("ERROR: Use PKG INSTALL <name> or PKG URL <link>");
+        return;
+    }
+    let url = "";
+    if (action === "INSTALL") {
+        url = "./packages/" + target + ".txt";
+    } else if (action === "URL") {
+        url = target;
+    } else {
+        printLine("ERROR: Use PKG INSTALL <name> or PKG URL <link>");
+        return;
+    }
+    printLine("Fetching package...");
+    fetch(url)
+        .then(res => {
+            if (!res.ok) throw new Error("Not found");
+            return res.text();
+        })
+        .then(text => {
+            let lines = text.split("\n");
+            for (let i = 0; i < lines.length; i++) {
+                let line = lines[i].trim();
+                if (line && !line.startsWith("//")) {
+                    runCommand(line);
+                }
+            }
+            printLine("Package '" + target + "' loaded into RAM.");
+        })
+        .catch(err => {
+            printLine("ERROR: Could not load package '" + target + "'");
+        });
     //UNKNOWN COMMAND
     } else {
     printLine("UNKNOWN COMMAND: " + cmd + " (Type HELP or ? or ??)");
