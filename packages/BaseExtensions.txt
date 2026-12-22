@@ -1,5 +1,4 @@
-// REBOOT OS Core Extension Pack
-MFUNC BOX x,y,w,h,color DRAW {x} {y} {color} {w} 2 && DRAW {x} {y}+{h} {color} {w} 2 && DRAW {x} {y} {color} 2 {h} && DRAW {x}+{w} {y} {color} 2 {h}
-MFUNC BAR x,y,w,h,val,bg,fg DRAW {x} {y} {bg} {w} {h} && DRAW {x} {y} {fg} {val} {h}
+// REBOOT OS Base Extensions Pack
+MFUNC BAR3 x,y,color SVAR _bx {x} && DRAW _bx {y} {color} && ADD _bx 20 && DRAW _bx {y} {color} && ADD _bx 20 && DRAW _bx {y} {color}
+MFUNC DOT2 x,y,c1,c2 DRAW {x} {y} {c1} && SVAR _dx {x} && ADD _dx 20 && DRAW _dx {y} {c2}
 MFUNC CLAMP varName,minVal,maxVal IF {varName} < {minVal} SVAR {varName} {minVal} && IF {varName} > {maxVal} SVAR {varName} {maxVal}
-
