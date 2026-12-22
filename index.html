@@ -208,6 +208,7 @@ Type HELP or ? to see available commands or ?? to see Advanced Commands.
   <!-- Palette: Copy this button to add more blocks later! -->
   <div id="blockPalette" style="max-height: 150px; overflow-y: auto; display: flex; flex-wrap: wrap; gap: 6px; margin-bottom:15px; border-bottom:1px solid #444; padding-bottom:10px;">
         <button data-cat="sound" style="background:#CF63CF; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('BEEP')">+ BEEP</button>
+    <button data-cat="sound" style="background:#CF63CF; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SMODE')">+ CAHNGE SOUND MODE</button>
     <button data-cat="draw" style="background:#1D5B9E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('DRAW')">+ DRAW SQAURE</button>
     <button data-cat="draw" style="background:#1D5B9E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('FDRAW')">+ DRAW RECTANGLE</button>
     <button data-cat="draw" style="background:#1D5B9E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('CLS')">+ CLEAR SCREEN</button>
@@ -344,6 +345,7 @@ background-size: 16px 16px;
     let SelectedFileIndex = 0
     let SelectedSpriteIndex = 0
     let ShowOutPutLog = true
+    let SoundMode = "sqaure"
     let blockWorkspace = document.getElementById("blockWorkspace");
     let blockEditor = document.getElementById("blockEditor");
     let activeBox = blockWorkspace;
@@ -365,6 +367,7 @@ background-size: 16px 16px;
     ["z","x","c","v","b","n","m","ArrowUp","Escape"],
     ["Space","ArrowLeft","ArrowDown","ArrowRight"]
     ];
+
     //let SVV = [];
       
     // Grab HTML elements
@@ -647,6 +650,7 @@ printLine(" " + rawCommand);
         printLine("--------------MISC Commands--------------");
         printLine("  // <value>           - Make a Comment");
         printLine("  BEEP <freq> <ms>     - Plays a sound (e.g. BEEP 520 80)");
+        printLine("  SMODE <mode>         - Change The Sound Mode to 'sine', 'square', 'sawtooth', or 'triangle' (e.g. SMODE sqaure)");
         printLine("  WAIT <ms> <command>  - WAIT X ms until you run this commnad (e.g. WAIT 2000 BEEP 520 80) (must be first if used with ;)");
         printLine("  ;                    - Separates or joins Commands on the same line if used with IF or ONKEY or REPEAT or WAIT or WRITE or FUNC that command has to be first");
         printLine("--------------TERMINAL Commands--------------");
@@ -1220,10 +1224,15 @@ printLine(" " + rawCommand);
     audioCtx.resume(); 
     }
     let osc = audioCtx.createOscillator();
-    osc.type = "square";
+    osc.type = SoundMode;
+    //printLine("DEBUG WAVE: " + osc.type);
     osc.frequency.value = freq;
     let gain = audioCtx.createGain();
-    gain.gain.value = 0.1
+    if (SoundMode === "sine" || SoundMode === "triangle") {
+    gain.gain.value = 0.25; // Louder so smooth bass/flute tones stand out
+    } else {
+    gain.gain.value = 0.08; // Tamer so buzzy square/sawtooth waves don't overpower
+    }
     osc.connect(gain);
     gain.connect(audioCtx.destination);
     osc.onended = () => {
@@ -2042,6 +2051,25 @@ printLine(" " + rawCommand);
     }
     printLine("ERROR: Sprite '" + name + "' not found.");
     //alert(Variables)
+    //SMODE COMMAND
+    } else if (cmd === "SMODE") {
+    let mode = parts[1];
+    if (!mode) {
+    printLine("ERROR: Use SMODE <mode> (Example: SMODE square)");
+    printLine("Sound Options Are: sine,square,sawtooth and triangle");
+    return;
+    }
+    mode = mode.toLowerCase();
+    if (mode !== "sine" && mode !== "square" && mode !== "sawtooth" && mode !== "triangle") {
+    printLine("ERROR: Use SMODE <mode> (Example: SMODE square)");
+    printLine("Sound Options Are: sine,square,sawtooth and triangle");
+    return;
+    }
+    SoundMode = mode
+    if (ShowOutPutLog == true) {
+    printLine("Sound Mode Now:" + " " + SoundMode);
+    }
+    //alert(Variables)
     //UNKNOWN COMMAND
     } else {
     printLine("UNKNOWN COMMAND: " + cmd + " (Type HELP or ? or ??)");
@@ -2163,6 +2191,9 @@ kbdDiv.addEventListener("pointerup", function (e) {
   if (cmd === "BEEP") {
     row.style.backgroundColor = "#CF63CF";
     row.innerHTML = 'Beep  frequency <input placeholder="freq" style="width:50px">  for <input placeholder="ms" style="width:50px">  milliseconds';
+  } else if (cmd === "SMODE") {
+    row.style.backgroundColor = "#CF63CF";
+    row.innerHTML = 'Set Sound Mode To <input placeholder="sine,square,sawtooth and triangle">';
   } else if (cmd === "DRAW") {
     row.style.backgroundColor = "#1D5B9E";
     row.innerHTML = 'Draw a square at x <input placeholder="x"> y <input placeholder="y"> color <input placeholder="hex">';
@@ -2449,6 +2480,7 @@ kbdDiv.addEventListener("pointerup", function (e) {
   activeBlock = row;
   activeBox = row.parentNode;
   loadLineToBlock(code, row.parentNode, true);
+  //runCommand("BEEP 650 25");
   };
   row.appendChild(copyBtn); 
   let delBtn = document.createElement("button");
