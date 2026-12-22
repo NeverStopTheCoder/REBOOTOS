@@ -92,6 +92,7 @@
 
     /* SCREEN VIEW (Hidden at first) */
     #screen-view {
+      position: relative;
       flex: 1;
       display: none;
       flex-direction: column;
@@ -156,6 +157,7 @@
   }
   </style>
 </head>
+<body>
 <body>
 <div id="bootScreen" onclick="skipBoot()" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999;">
  <div id="bootContent" style="opacity:0; transition:opacity 0.6s; text-align:center; color:#fff;">
@@ -246,8 +248,11 @@ Type HELP or ? to see available commands or ?? to see Advanced Commands.
     <button data-cat="events" style="background:#6B3FA0; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('CLEARKEYS')">+ CLEAR ALL KEYBINDS</button>
     <button data-cat="events" style="background:#6B3FA0; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('KBD')">+ SHOW/ENABLE ON SCREEN KEYBOARD</button>
     <button data-cat="events" style="background:#6B3FA0; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('NKBD')">+ HIDE/DISABLE ON SCREEN KEYBOARD</button>
-    <button data-cat="files&system" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('//')">+ MAKE A COMMENT</button>
+    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('//')">+ MAKE A COMMENT</button>
     <button data-cat="events" style="background:#6B3FA0; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('ONKEY')">+ RUN X WHEN BUTTON IS USED</button>
+    <button data-cat="events" style="background:#6B3FA0; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('MBTN')">+ CREATE A BUTTON</button>
+    <button data-cat="events" style="background:#6B3FA0; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('RBTN')">+ REMOVE A BUTTON</button>
+    <button data-cat="events" style="background:#6B3FA0; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('LBTN')">+ LIST ALL BUTTONS</button>
     <button data-cat="loops" style="background:#9C6F14; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('REPEAT')">+ REAPEAT X COMMAND X TIMES</button>
     <button data-cat="logic" style="background:#3b83f6; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('WAIT')">+ WAIT X MILLISECONDS BEFORE RUNNING X COMMAND</button>
     <button data-cat="logic" style="background:#3b83f6; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('IF')">+ IF CONDITION THEN RUN COMMAND</button>
@@ -647,6 +652,9 @@ printLine(" " + rawCommand);
         printLine("  CLEARKEYS            - Clears all keybinds");
         printLine("  KBD                  - Enables the on-screen keyboard on SCREEN (great for mobile)");
         printLine("  NKBD                 - Disables and hides the on-screen keyboard");
+        printLine("  MBTN <key> <text> <size> <hex> <x> <y> <name> - Create a Button Assigned To a Key (great for movile)");
+        printLine("  RBTN <name>          - Remove/Delete a Button");
+        printLine("  LBTN                 - List All Buttons");
         printLine("--------------MISC Commands--------------");
         printLine("  // <value>           - Make a Comment");
         printLine("  BEEP <freq> <ms>     - Plays a sound (e.g. BEEP 520 80)");
@@ -2070,6 +2078,80 @@ printLine(" " + rawCommand);
     printLine("Sound Mode Now:" + " " + SoundMode);
     }
     //alert(Variables)
+    //MBTN COMMAND
+    } else if (cmd === "MBTN") {
+    let key = parts[1];
+    let text = String(getValue(parts[2]));
+    let size = Number(getValue(parts[3]));
+    let hex = getValue(parts[4]);;
+    let xVal = parseCoord(parts[5]);
+    let yVal = parseCoord(parts[6]);
+    let name = String(getValue(parts[7]));
+    if (!key || !parts[2] || !parts[3] || !parts[4] || !parts[7] || !xVal || !yVal || isNaN(size)) {
+    printLine("ERROR: Use MBTN <key> <text> <size> <hex> <x> <y> <name>");
+    return;
+    }
+    if (document.getElementById(name)) {
+    printLine("ERROR: A Button With That Name Already Exists");
+    return;
+    }
+    const NewButton = document.createElement("button");
+    NewButton.textContent = text;
+    NewButton.id = name;
+    NewButton.className = "custom-mbtn";
+    NewButton.style.cssText = `
+    position: absolute;
+    left: ${xVal};
+    top: ${yVal};
+    width: ${size}px;
+    height: ${size}px;
+    background-color: ${hex};
+    color: black;
+    border: none;
+    touch-action: none;
+    user-select: none;
+    color: white;
+    text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+    border: 2px solid white; outline: 1px solid black;
+    `;
+    // Fire keydown when touched/clicked (supports pressed AND held in ONKEY)
+    NewButton.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: key, bubbles: true }));
+    });
+    // Fire keyup when released or finger slides off (supports released in ONKEY)
+    const releaseKey = () => {
+    document.dispatchEvent(new KeyboardEvent("keyup", { key: key, bubbles: true }));
+    };
+    NewButton.addEventListener("pointerup", releaseKey);
+    NewButton.addEventListener("pointercancel", releaseKey);
+    NewButton.addEventListener("pointerleave", releaseKey);
+    // Append to your screen container (replace `screenContainer` with your actual wrapper ID/variable)
+    screenView.appendChild(NewButton);
+    //RBTN COMMAND
+    } else if (cmd === "RBTN") {
+    let name = String(getValue(parts[1]));
+    if (!parts[1]) {
+    printLine("ERROR: Use RBTN <name> (Example: RBTN upBtn)");
+    return;
+    }
+    const btn = document.getElementById(name);
+    if (!btn) {
+    printLine("ERROR: Button Not Found: " + name);
+    return;
+    }
+    btn.remove();
+    //LBTN COMMAND
+    } else if (cmd === "LBTN") {
+    const buttons = document.querySelectorAll('.custom-mbtn');
+    // Loop through each button and print its ID
+    if (buttons.length === 0) {
+    printLine("No buttons found.");
+    } else {
+    buttons.forEach(button => {
+    printLine("Button:" + " " + button.id)
+    });
+    }
     //UNKNOWN COMMAND
     } else {
     printLine("UNKNOWN COMMAND: " + cmd + " (Type HELP or ? or ??)");
@@ -2314,6 +2396,15 @@ kbdDiv.addEventListener("pointerup", function (e) {
   } else if (cmd === "ONKEY") {
     row.style.backgroundColor = "#6B3FA0";
     row.innerHTML = 'When key <input placeholder="key"> is <input placeholder="action"> run <div class="nest" style="min-width: 180px; width: 100%; flex: 1 1 100%; box-sizing: border-box; min-height:26px; background:#111; padding:5px; margin-top:4px; border-radius:4px;"></div>';
+  } else if (cmd === "MBTN") {
+    row.style.backgroundColor = "#6B3FA0";
+    row.innerHTML = 'Create A Button Assigned To The Key <input placeholder="Key"> And Label It With <input placeholder="Label"> And Make Its Size To <input placeholder="Size"> And Sets Its Color To <input placeholder="hex"> And Place It At X <input placeholder="X"> And Y <input placeholder="X"> And Give It The Id <input placeholder="Id">';
+  } else if (cmd === "RBTN") {
+    row.style.backgroundColor = "#6B3FA0";
+    row.innerHTML = 'Remove/Delete A Button With The Id <input placeholder="Id">';
+  } else if (cmd === "LBTN") {
+    row.style.backgroundColor = "#6B3FA0";
+    row.innerHTML = 'List All Buttons';
   } else if (cmd === "REPEAT") {
     row.style.backgroundColor = "#9C6F14";
     row.innerHTML = 'Repeat <input placeholder="times"> times: <div class="nest" style="min-width: 180px; width: 100%; flex: 1 1 100%; box-sizing: border-box; min-height:26px; background:#111; padding:5px; margin-top:4px; border-radius:4px;"></div>';
@@ -2572,6 +2663,18 @@ function filterBlocks(cat) {
     } else {
       btns[i].style.display = "none";
     }
+  }
+}
+function parseCoord(raw) {
+  if (!raw) return null;
+  let str = String(raw).trim();
+  
+  if (str.endsWith("%")) {
+    let num = Number(getValue(str.slice(0, -1)));
+    return isNaN(num) ? null : num + "%";
+  } else {
+    let num = Number(getValue(str));
+    return isNaN(num) ? null : num + "px";
   }
 }
 if ("serviceWorker" in navigator) {
