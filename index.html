@@ -692,6 +692,13 @@ printLine(" " + rawCommand);
         printLine("---------------------------------------------");
         printLine("  NOTE: Any command that runs another command (IF, ONKEY, REPEAT, WAIT, WRITE, FUNC) must be first on the line when using ;");
         printLine("  Tip: 'held' in ONKEY only works while a LOOP is running (use 'pressed' without a loop).");
+		if (MFunctions.length > 0) {
+        printLine("=== INSTALLED EXTENSIONS ===");
+        for (let i = 0; i < MFunctions.length; i++) {
+        let mParts = MFunctions[i].split("|");
+        printLine("MCALL " + mParts[0] + " (" + mParts[1] + ")");
+        }
+        }
       } else if (cmd === "??") {
         printLine("Advanced Commands:");
         printLine("--------------ARRAY Commands--------------");
@@ -715,7 +722,13 @@ printLine(" " + rawCommand);
         printLine("  RMFUNC <name>                    - Remove an installed extension function (Text Mode Only)");
         printLine("  PKG INSTALL <name>               - Load a package from repo into Terminal (Text Only)");
         printLine("  PKG URL <link>                   - Load a package from a raw URL (Text Only)");
-        
+        if (MFunctions.length > 0) {
+        printLine("=== INSTALLED EXTENSIONS ===");
+        for (let i = 0; i < MFunctions.length; i++) {
+        let mParts = MFunctions[i].split("|");
+        printLine("MCALL " + mParts[0] + " (" + mParts[1] + ")");
+        }
+        }
         //STORE COMMAND
      } else if (cmd === "STORE") {
         let name = parts[1];
