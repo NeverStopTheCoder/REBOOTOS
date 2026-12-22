@@ -2,5 +2,4 @@
 MFUNC BOX x,y,w,h,color DRAW {x} {y} {color} {w} 2 && DRAW {x} {y}+{h} {color} {w} 2 && DRAW {x} {y} {color} 2 {h} && DRAW {x}+{w} {y} {color} 2 {h}
 MFUNC BAR x,y,w,h,val,bg,fg DRAW {x} {y} {bg} {w} {h} && DRAW {x} {y} {fg} {val} {h}
 MFUNC CLAMP varName,minVal,maxVal IF {varName} < {minVal} SVAR {varName} {minVal} && IF {varName} > {maxVal} SVAR {varName} {maxVal}
-MFUNC MOVE4 xVar,yVar,speed IF KEY W SUB {yVar} {speed} && IF KEY S ADD {yVar} {speed} && IF KEY A SUB {xVar} {speed} && IF KEY D ADD {xVar} {speed}
 
