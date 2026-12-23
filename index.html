@@ -171,7 +171,7 @@
 </div>
   <!-- Top Bar -->
   <div id="top-bar">
-    <span>REBOOT OS v0.1 © 2026 NeverStopTheCoder</span>
+    <span>REBOOT OS v0.1 © 2026 NeverStopTheCoder.</span>
     <button id="toggle-btn" onclick="toggleMode()">Switch to Screen</button>
   </div>
 
@@ -293,8 +293,6 @@ Type HELP or ? to see available commands or ?? to see Advanced Commands.
     <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('DELIMG'); clearSelection()">+ DELETE/REMOVE A SPRITE/IMAGE</button>
     <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PLIST'); clearSelection()">+ LIST ALL SPRITES/IMAGES</button>
     <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PDUP'); clearSelection()">+ DUPLICATE A SPRITE/IMAGE</button>
-    <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PFLIP'); clearSelection()">+ FLIP A SPRITES/IMAGES</button>
-    <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PROTATE'); clearSelection()">+ ROTATE A SPRITE/IMAGE</button>
     <button data-cat="funcs" style="background:#B8336A; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('FUNC'); clearSelection()">+ CREATE A FUNCTION</button>
     <button data-cat="funcs" style="background:#B8336A; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('CALL'); clearSelection()">+ CALL A FUNCTION</button>
     <button data-cat="funcs" style="background:#B8336A; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('RFUNC'); clearSelection()">+ REMOVE/DELETE A FUNCTION</button>
@@ -376,127 +374,6 @@ background-size: 16px 16px;
     ["z","x","c","v","b","n","m","ArrowUp","Escape"],
     ["Space","ArrowLeft","ArrowDown","ArrowRight"]
     ];
-    // 1. Add this above your addBlock function
-/*const blockDescriptions = {
-  // Simulate Commands
-  STORE: "STORE <name> <size> - Save an object in RAM (e.g. STORE player 8)",
-  MEM: "MEM - Check RAM usage and stored objects",
-  SCLEAR: "SCLEAR - Clear the RAM",
-  SMM: "SMM <value> - Sets the max Storage",
-
-  // File Commands
-  BUILD: "BUILD <name> - Create a file line-by-line in the terminal",
-  EXIT: "EXIT - Exits the file you are in",
-  READ: "READ <name> - Shows the code inside a file",
-  EDIT: "EDIT <name> - Append or delete lines in the terminal",
-  DELETE: "DELETE - If Used While in a file it will delete the last line",
-  RUN: "RUN <name> - Runs a file with that name",
-  WBUILD: "WBUILD <name> - Create a file in the full arrow-key editor",
-  WEDIT: "WEDIT <name> - Edit any line in the full arrow-key editor",
-  RENAME: "RENAME <oldname> <newname> - Rename a file",
-  LIST: "LIST - List the names of all files",
-  DELFILE: "DELFILE <name> - Delete a file",
-  EXPORT: "EXPORT <name> - Exports a file to a .reboot",
-  IMPORT: "IMPORT - Opens the file manager to grab a .reboot file",
-  WRITE: "WRITE <name> <command> - Writes a Command in file",
-  BBUILD: "BBUILD <name> - Create a file in a more block based editor",
-  BEDIT: "BEDIT <name> - Edit a file in a more block based editor",
-
-  // DRAW Commands
-  DRAW: "DRAW <x> <y> <hex> - Draw a block on the screen of the hex color (e.g. DRAW 50 40 #00ff66)",
-  CLS: "CLS - Clears the screen",
-  FDRAW: "FDRAW <x> <y> <hex> <width> <height> - Draw a block with that width and height (e.g. FDRAW 50 40 #00ff66 5 5)",
-  SBG: "SBG <hex> - Changes The Background Color",
-
-  // MATH Commands
-  ADD: "ADD <var> <value> - Adds a value to a Variable (e.g. ADD Lives 1)",
-  SUB: "SUB <var> <value> - Subtracts a value from a Variable (e.g. SUB Lives 1)",
-  RAND: "RAND <var> <min> <max> - Makes a variable become a random value between the two values",
-  DIV: "DIV <var> <value> - Divides a Variable by a value (e.g. DIV Health 2)",
-  MUT: "MUT <var> <value> - Multiplies a variable by a Value (e.g. MUT Health 2)",
-  MOD: "MOD <var> <value> - Gets the Remainder of a variable (e.g. MOD Health 2)",
-
-  // SCREEN Commands
-  SCREEN: "SCREEN - Switch to the visual screen",
-  DSW: "DSW <value> - Changes The Screen Width",
-  DSH: "DSH <value> - Changes The Screen Height",
-  DSD: "DSD <width> <height> - Changes The Screen Dimensions like 160x120",
-  PSW: "PSW - Prints The Screen Width",
-  PSH: "PSH - Prints The Screen Height",
-  PSD: "PSD - Prints The Screen Dimensions like 160x120",
-  PRINT: "PRINT <x> <y> <hex> <message> - Prints text on screen",
-  SSHARP: "SSHARP - Makes the screen pixels sharp (no blur)",
-  SSOFT: "SSOFT - Makes the screen pixels soft (smooth blur)",
-  SINV: "SINV - Inverts all colors on the screen",
-  SNRM: "SNRM - Resets screen colors back to normal",
-  SMON: "SMON - Switches the screen to black-and-white mode",
-  SCOL: "SCOL - Resets the screen back to full color",
-  SPOP: "SPOP - Makes the Screen Contrast better making it Pop more",
-  SFLAT: "SFLAT - Removes the Extra Contrast",
-
-  // VARIABLE Commands
-  VAR: "VAR <name> <value> - Create a variable with a value (e.g. 13 or false or 'hi')",
-  RVAR: "RVAR <name> - Removes/Deletes a Variable",
-  IF: "IF <name> (=,!=,>,<,<=,>=,*,/,%) <value> <command> - If a Variable matches the condition then run a command",
-  SVAR: "SVAR <name> <value> - Sets an Already Created Variable to another value",
-  NEG: "NEG <name> - Flips a Variable (e.g. 1 to -1, true to false)",
-  XCHG: "XCHG <name> <name> - Flips two Variable values (e.g. XCHG Health Lives)",
-  VARS: "VARS - List All The Variables and their values",
-
-  // LOOP Commands
-  LOOP: "LOOP <file> <ms> - Runs a file continuously every X milliseconds (replaces any active loop)",
-  STOP: "STOP - Stops the active Loop",
-  REPEAT: "REPEAT <value> <command> - Repeats a command X times",
-
-  // EVENT Commands
-  ONKEY: "ONKEY <key> <action> <command> - If a Key is (pressed, released, held) then run a command",
-  CLEARKEYS: "CLEARKEYS - Clears all keybinds",
-  KBD: "KBD - Enables the on-screen keyboard on SCREEN (great for mobile)",
-  NKBD: "NKBD - Disables and hides the on-screen keyboard",
-  MBTN: "MBTN <key> <text> <size> <hex> <x> <y> <name> - Create a Button Assigned To a Key (great for mobile)",
-  RBTN: "RBTN <name> - Remove/Delete a Button",
-  LBTN: "LBTN - List All Buttons",
-
-  // MISC Commands
-  "//": "// <value> - Make a Comment",
-  BEEP: "BEEP <freq> <ms> - Plays a sound (e.g. BEEP 520 80)",
-  SMODE: "SMODE <mode> - Change The Sound Mode to 'sine', 'square', 'sawtooth', or 'triangle'",
-  WAIT: "WAIT <ms> <command> - WAIT X ms until you run this command (e.g. WAIT 2000 BEEP 520 80)",
-
-  // TERMINAL Commands
-  LOG: "LOG <value> - Prints The value",
-  CLEAR: "CLEAR - Clear terminal text",
-  SLOG: "SLOG <value> - Put true or false to control if commands output info (errors don't count)",
-
-  // FUNCTION Commands
-  FUNC: "FUNC <name> <command> - Create a Function",
-  CALL: "CALL <name> - Call a Function",
-  RFUNC: "RFUNC <name> - Remove/Delete a Function",
-
-  // ARRAY Commands
-  ARY: "ARY <name> - Create an Array",
-  APV: "APV <name> <value> - Push a value into an Array",
-  AGV: "AGV <name> <index> <var> - Gets a Value in an Array at an index and puts it in a variable",
-  RARY: "RARY <name> - Removes/Deletes an Array",
-  ASV: "ASV <name> <index> <value> - Sets a Value at an Index in an Array",
-  ARV: "ARV <name> <index> - Removes/Deletes a value at an index in an Array",
-
-  // SPRITE Commands
-  PBUILD: "PBUILD <name> <width> <height> - Opens a Pixel Editor to Draw an Image/Sprite with name and size",
-  PEDIT: "PEDIT <name> - Opens a Pixel Editor to Edit an Image/Sprite",
-  PRENAME: "PRENAME <oldname> <newname> - Rename a Sprite",
-  PDRAW: "PDRAW <x> <y> <image> - Draw an Image on screen",
-  DELIMG: "DELIMG <name> - Delete an Image",
-  PLIST: "PLIST - List the names of all Sprites/Images",
-  PDUP: "PDUP <name> <newname> - Duplicates a Sprite Image and saves it as another name",
-
-  // EXTENSION Commands
-  MFUNC: "MFUNC <name> <inputs|none> <cmd> - Define an extension function (Text Mode Only)",
-  MCALL: "MCALL <name> [inputs...] - Run an installed extension function",
-  RMFUNC: "RMFUNC <name> - Remove an installed extension function (Text Mode Only)",
-  PKG: "PKG INSTALL <name> or PKG URL <link> - Load a package into the Terminal"
-};*/
-
 
     //let SVV = [];
       
@@ -509,7 +386,7 @@ background-size: 16px 16px;
     const toggleBtn = document.getElementById("toggle-btn");
     const canvas = document.getElementById("screen");
     const ctx = canvas.getContext("2d");
-
+      
     const SaveBtn = document.getElementById("S-Btn");
     const peBox = document.getElementById("pixelEditor");
     const peCanvas = document.getElementById("peCanvas");
@@ -839,8 +716,6 @@ printLine(" " + rawCommand);
         printLine("  DELIMG <name>               - Delete a Image");
         printLine("  PLIST                       - List the names of all Sprites/Images");
         printLine("  PDUP <name> <name>          - Duplicates a Sprite Image and saves it as another name");
-        printLine("  PFLIP <name> <H|V>          - Flip a Sprites/Image Horizontally Or Vertically");
-        printLine("  PROTATE <name> <deg>        - Rotate a Sprite/Image By a Certain Degree");
         printLine("--------------EXTENSION Commands--------------");
         printLine("  MFUNC <name> <inputs|none> <cmd> - Define an extension function (Text Mode Only)");
         printLine("  MCALL <name> [inputs...]         - Run an installed extension function");
@@ -2413,92 +2288,8 @@ printLine(" " + rawCommand);
         .catch(err => {
             printLine("ERROR: Could not load package '" + target + "'");
         });
-    //PFLIP COMMAND
-    }  else if (cmd === "PFLIP") {
-  let name = parts[1];
-  let dir = parts[2] ? parts[2].toUpperCase() : "";
-  if (!name || (dir !== "H" && dir !== "V")) {
-    printLine("ERROR: Use PFLIP <name> <H|V> (Example: PFLIP pac H)");
-    return;
-  }
-
-  let index = Sprites.findIndex(s => s.startsWith(name + "|"));
-  if (index === -1) {
-    printLine("ERROR: Sprite not found.");
-    return;
-  }
-
-  let ImageParts = Sprites[index].split("|");
-  let w = Number(ImageParts[1]);
-  let h = Number(ImageParts[2]);
-  let oldData = ImageParts[3].split(",");
-  let newData = [];
-
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      let srcX = (dir === "H") ? (w - 1 - x) : x;
-      let srcY = (dir === "V") ? (h - 1 - y) : y;
-      let srcIdx = (srcY * w + srcX) * 4;
-      newData.push(oldData[srcIdx], oldData[srcIdx + 1], oldData[srcIdx + 2], oldData[srcIdx + 3]);
-    }
-  }
-
-  Sprites[index] = name + "|" + w + "|" + h + "|" + newData.join(",");
-  printLine("Flipped '" + name + "' (" + dir + ")");
-
-} else if (cmd === "PROTATE") {
-  let name = parts[1];
-  let deg = parseFloat(parts[2]);
-  if (!name || isNaN(deg)) {
-    printLine("ERROR: Use PROTATE <name> <degrees> (Example: PROTATE pac 90)");
-    return;
-  }
-
-  let index = Sprites.findIndex(s => s.startsWith(name + "|"));
-  if (index === -1) {
-    printLine("ERROR: Sprite not found.");
-    return;
-  }
-
-  let ImageParts = Sprites[index].split("|");
-  let w = Number(ImageParts[1]);
-  let h = Number(ImageParts[2]);
-  let oldData = ImageParts[3].split(",");
-
-  let angle = ((deg % 360) + 360) % 360;
-  let rad = -angle * (Math.PI / 180);
-  let cos = Math.cos(rad);
-  let sin = Math.sin(rad);
-
-  let newW = (angle === 90 || angle === 270) ? h : (angle === 0 || angle === 180) ? w : Math.ceil(Math.abs(w * Math.cos(rad)) + Math.abs(h * Math.sin(rad)));
-  let newH = (angle === 90 || angle === 270) ? w : (angle === 0 || angle === 180) ? h : Math.ceil(Math.abs(w * Math.sin(rad)) + Math.abs(h * Math.cos(rad)));
-
-  let cx = (w - 1) / 2;
-  let cy = (h - 1) / 2;
-  let ncx = (newW - 1) / 2;
-  let ncy = (newH - 1) / 2;
-  let newData = [];
-
-  for (let y = 0; y < newH; y++) {
-    for (let x = 0; x < newW; x++) {
-      let dx = x - ncx;
-      let dy = y - ncy;
-      let srcX = Math.round(dx * cos - dy * sin + cx);
-      let srcY = Math.round(dx * sin + dy * cos + cy);
-
-      if (srcX >= 0 && srcX < w && srcY >= 0 && srcY < h) {
-        let srcIdx = (srcY * w + srcX) * 4;
-        newData.push(oldData[srcIdx], oldData[srcIdx + 1], oldData[srcIdx + 2], oldData[srcIdx + 3]);
-      } else {
-        newData.push(0, 0, 0, 0);
-      }
-    }
-  }
-
-  Sprites[index] = name + "|" + newW + "|" + newH + "|" + newData.join(",");
-  printLine("Rotated '" + name + "' by " + deg + " degrees");
-   //UNKNOWN COMMAND
-   } else {
+    //UNKNOWN COMMAND
+    } else {
     printLine("UNKNOWN COMMAND: " + cmd + " (Type HELP or ? or ??)");
     }
 }
@@ -2864,12 +2655,6 @@ kbdDiv.addEventListener("pointerup", function (e) {
   } else if (cmd === "PDUP") {
     row.style.backgroundColor = "#157A6E";
     row.innerHTML = 'Duplicate A Sprite/Image With The Name <input placeholder="Name"> And Give It The Name <input placeholder="Name">';
-  } else if (cmd === "PFLIP") {
-    row.style.backgroundColor = "#157A6E";
-    row.innerHTML = 'Flip A Sprites/Images With The Name <input placeholder="Name"> <input placeholder="H Or V">';
-  } else if (cmd === "PROTATE") {
-    row.style.backgroundColor = "#157A6E";
-    row.innerHTML = 'Rotate A Sprite/Image With The Name <input placeholder="Name"> Degrees <input placeholder="Degrees">';
   } else if (cmd === "FUNC") {
     row.style.backgroundColor = "#B8336A";
     row.innerHTML = 'Create A Function With The Name <input placeholder="Name"> And Make It Run <div class="nest" style="min-width: 180px; width: 100%; flex: 1 1 100%; box-sizing: border-box; min-height:26px; background:#111; padding:5px; margin-top:4px; border-radius:4px;"></div>';
@@ -2953,36 +2738,12 @@ kbdDiv.addEventListener("pointerup", function (e) {
   activeBox = blockWorkspace;
   };
   row.appendChild(delBtn); 
- /* let infoBtn = document.createElement("button");
-  infoBtn.textContent = "?";
-  infoBtn.onclick = function(e) {
-  e.stopPropagation();
-  // Check if the sticky note is already open on this block
-  let existingNote = row.querySelector(".block-note");
-  if (existingNote) {
-    existingNote.remove();
-    return;
-  }
-  let note = document.createElement("div");
-  note.className = "block-note";
-  note.style.cssText = "width:100%; background:#FEF08A; color:#1E293B; padding:6px 8px; margin-top:4px; border-radius:4px; border-left:4px solid #EAB308; font-size:12px; font-weight:500;";
-  note.textContent = blockDescriptions[cmd] || "No description available for this block.";
-  
-  note.onclick = function(e) {
-    e.stopPropagation();
-    note.remove(); // Tapping the note also closes it
-  };
-
-  row.appendChild(note);
-};
-row.appendChild(infoBtn);*/
   //blockWorkspace.appendChild(row);
   if (activeBlock !== blockWorkspace) {
   activeBlock.parentNode.insertBefore(row, activeBlock.nextSibling);
   } else {
   activeBox.appendChild(row);
   }
-
   //activeBlock.style.outline = "none";
   //activeBlock = blockWorkspace;
   //activeBox.style.outline = "none";
