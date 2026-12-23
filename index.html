@@ -719,10 +719,11 @@ printLine(" " + rawCommand);
         printLine("  PDUP <name> <name>          - Duplicates a Sprite Image and saves it as another name");
         printLine("--------------EXTENSION Commands--------------");
         printLine("  MFUNC <name> <inputs|none> <cmd> - Define an extension function (Text Mode Only)");
-        printLine("  MCALL <name> [inputs...]         - Run an installed extension function");
+        printLine("  MCALL <name> [inputs...]         - Run an installed extension function (Text Mode Only)");
         printLine("  RMFUNC <name>                    - Remove an installed extension function (Text Mode Only)");
         printLine("  PKG INSTALL <name>               - Load a package from repo into Terminal (Text Only)");
         printLine("  PKG URL <link>                   - Load a package from a raw URL (Text Only)");
+		printLine("  MCOLOR <category> <hex>          - Set the block editor color for a custom category (Text Mode Only)");
         if (MFunctions.length > 0) {
         printLine("  === INSTALLED EXTENSIONS ===");
         for (let i = 0; i < MFunctions.length; i++) {
