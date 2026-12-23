@@ -1,4 +1,7 @@
 // REBOOT OS Base Extensions Pack
-MFUNC BAR3 x,y,color SVAR _bx {x} && DRAW _bx {y} {color} && ADD _bx 20 && DRAW _bx {y} {color} && ADD _bx 20 && DRAW _bx {y} {color}
-MFUNC DOT2 x,y,c1,c2 DRAW {x} {y} {c1} && SVAR _dx {x} && ADD _dx 20 && DRAW _dx {y} {c2}
-MFUNC CLAMP varName,minVal,maxVal IF {varName} < {minVal} SVAR {varName} {minVal} && IF {varName} > {maxVal} SVAR {varName} {maxVal}
+MCOLOR Sounds+ #CF63CF
+
+MFUNC Sounds+ Coin none BEEP 987 70 && WAIT 70 BEEP 1318 180
+MFUNC Sounds+ Laser none BEEP 1200 40 && WAIT 40 BEEP 800 40 && WAIT 80 BEEP 400 60
+MFUNC Sounds+ PowerUp none BEEP 440 60 && WAIT 60 BEEP 554 60 && WAIT 120 BEEP 659 60 && WAIT 180 BEEP 880 140
+MFUNC Sounds+ GameOver none BEEP 440 120 && WAIT 130 BEEP 392 120 && WAIT 260 BEEP 349 120 && WAIT 390 BEEP 330 260
