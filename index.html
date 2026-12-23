@@ -2928,7 +2928,7 @@ function loadLineToBlock(lineText, targetBox, isCopy = false) {
       let pCmd = pTokens[0];
       let currentBox = boxStack[boxStack.length - 1];
       setActive(currentBox);
-	  pawnBlockFromTokens(pTokens);
+	  spawnBlockFromTokens(pTokens);
 	  let newRow = currentBox.lastElementChild;
 	  let pInputs = newRow.querySelectorAll(":scope > input");
 	  let pNest = newRow.querySelector(":scope > .nest");
