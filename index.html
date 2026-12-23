@@ -190,7 +190,7 @@ Type HELP or ? to see available commands or ?? to see Advanced Commands.
   </div>
           
   <!-- Color Key -->
-<div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; font-size:12px;">
+<div id="BlockCats" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; font-size:12px;">
     <button onclick="filterBlocks('ALL')" style="background:#333; color:#fff; border:none; padding:3px 8px; border-radius:4px;">All</button>
   <button onclick="filterBlocks('draw')" style="background:#1D5B9E; color:#fff; padding:2px 6px; border-radius:4px;">Draw</button>
   <button onclick="filterBlocks('sprites')" style="background:#157A6E; color:#fff; padding:2px 6px; border-radius:4px;">Sprites</button>
@@ -340,6 +340,7 @@ background-size: 16px 16px;
     let Sprites = [];
     let Functions = [];
     let MFunctions = [];
+    let MCategory = [];
     let gameLoop = null;
     let CurrentFile = "";
     let CurrentLine = 0;
@@ -355,6 +356,8 @@ background-size: 16px 16px;
     let SoundMode = "sqaure"
     let blockWorkspace = document.getElementById("blockWorkspace");
     let blockEditor = document.getElementById("blockEditor");
+    let BlockCat = document.getElementById("BlockCats");
+    let BlockPal = document.getElementById("blockPalette");
     let activeBox = blockWorkspace;
     let activeBlock = blockWorkspace;
     function setActive(box) {
@@ -1984,6 +1987,27 @@ printLine(" " + rawCommand);
       activeBox = blockWorkspace;
       blockEditor.style.display = "block"
       setActive(blockWorkspace);
+      for (let i = 0; i < MCategory.length; i++) {
+      let MC = MCategory[i].split("|")
+      const btn = document.createElement("button");
+      const id = MC[0].toLowerCase(); // Turns "System" into "system"
+      btn.innerText = MC[0];
+      btn.style.cssText = "background:#fca903; color:#fff; padding:2px 6px; border-radius:4px; margin-right:4px;";
+      btn.className = 'CustomCats'; 
+      btn.onclick = () => filterBlocks(id);
+      BlockCat.appendChild(btn);
+      }
+      for (let i = 0; i < MFunctions.length; i++) {
+      let MF = MFunctions[i].split("|")
+      const btn = document.createElement("button");
+      const id = MF[0].toLowerCase(); // Turns "System" into "system"
+      btn.style.cssText = "background:#fca903; color:#fff; border:none; padding:5px 8px; border-radius:4px;";
+      btn.className = 'CustomBlocks'; 
+      btn.innerText = MF[1]
+      btn.onclick = () => { addBlock("MCALL", MF[0], MF[1], MF[2]); clearSelection(); }
+      btn.dataset.cat = id
+      BlockPal.appendChild(btn);
+      }
     //BEDIT COMMAND
         } else if (cmd === "BEDIT") {
       let name = parts[1];
@@ -2009,7 +2033,27 @@ printLine(" " + rawCommand);
       blockWorkspace.innerHTML = "";
       blockEditor.style.display = "block";
       setActive(blockWorkspace);
-
+      for (let i = 0; i < MCategory.length; i++) {
+      let MC = MCategory[i].split("|")
+      const btn = document.createElement("button");
+      const id = MC[0].toLowerCase(); // Turns "System" into "system"
+      btn.innerText = MC[0];
+      btn.style.cssText = "background:#fca903; color:#fff; padding:2px 6px; border-radius:4px; margin-right:4px;";
+      btn.onclick = () => filterBlocks(id);
+      BlockCat.appendChild(btn);
+      btn.className = 'CustomCats'; 
+      }
+      for (let i = 0; i < MFunctions.length; i++) {
+      let MF = MFunctions[i].split("|")
+      const btn = document.createElement("button");
+      const id = MF[0].toLowerCase(); // Turns "System" into "system"
+      btn.style.cssText = "background:#fca903; color:#fff; border:none; padding:5px 8px; border-radius:4px;";
+      btn.className = 'CustomBlocks'; 
+      btn.innerText = MF[1]
+      btn.onclick = () => { addBlock("MCALL", MF[0], MF[1], MF[2]); clearSelection(); }
+      btn.dataset.cat = id
+      BlockPal.appendChild(btn);
+      }
       let content = Files[SelectedFileIndex].split("|").slice(1).join("|");
       if (content.trim() !== "") {
         let lines = content.split("\n");
@@ -2078,6 +2122,7 @@ printLine(" " + rawCommand);
     Functions.splice(i,1); return; 
     } 
     }
+    
     //alert(Variables)
     //PDUP COMMAND
     } else if (cmd === "PDUP") {
@@ -2194,35 +2239,41 @@ printLine(" " + rawCommand);
     }
     //MFUNC COMMAND
     } else if (cmd === "MFUNC") {
-    let name = parts[1];
-    let paramNames = parts[2];
-    let Command = parts.slice(3).join(" ");
-    if (!name || !Command) {
-    printLine("ERROR: Use MFUNC <name> <inputs|none> <command> (Example: MFUNC Jump speed SUB y speed)");
+    let category = parts[1];
+    let name = parts[2];
+    let paramNames = parts[3];
+    let Command = parts.slice(4).join(" ");
+    if (!category || !name || !Command) {
+    printLine("ERROR: Use MFUNC <category> <name> <inputs|none> <command> (Example: MFUNC XtraCmds Jump speed SUB y {speed})");
     return;
     }
     for (let i = 0; i < MFunctions.length; i++) {
-    if (MFunctions[i].startsWith(name + "|")) {
+    if (MFunctions[i].startsWith(category + "|" + name + "|")) {
         printLine("ERROR: A Function With That Name Already Exists");
         return;
     }
     }
-    MFunctions.push(name + "|" + paramNames + "|" + Command)
+    if (!MCategory.includes(category)) {
+    MCategory.push(category)
+    printLine("Added Category " + category);
+    }
+    MFunctions.push(category + "|" + name + "|" + paramNames + "|" + Command)
     printLine("Saved " + name);
     //MCALL COMMAND
     } else if (cmd === "MCALL") {
-    let name = parts[1];
-    let inputs = parts.slice(2);
-    if (!name) {
-    printLine("ERROR: Use MCALL <name> (Example: MCALL Jump)");
+    let category = parts[1];
+    let name = parts[2];
+    let inputs = parts.slice(3);
+    if (!name || !category) {
+    printLine("ERROR: Use MCALL <category> <name> (Example: MCALL XtraCmds Jump)");
     return;
     }
     for (let i = 0; i < MFunctions.length; i++) {
-    if (MFunctions[i].startsWith(name + "|")) {
+    if (MFunctions[i].startsWith(category + "|" + name + "|")) {
         let Func = MFunctions[i].split("|");
-        let paramNames = Func[1].split(",");
-        let codeToRun = Func[2];
-        if (Func[1] !== "none") {
+        let paramNames = Func[2].split(",");
+        let codeToRun = Func[3];
+        if (Func[2] !== "none") {
         for (let j = 0; j < paramNames.length; j++) {
             if (inputs[j] !== undefined) {
             codeToRun = codeToRun.replaceAll("{" + paramNames[j] + "}", inputs[j]);
@@ -2241,16 +2292,31 @@ printLine(" " + rawCommand);
     printLine("ERROR: Function '" + name + "' not found.");
     //RMFUNC COMMAND
     } else if (cmd === "RMFUNC") {
-    let name = parts[1];
-    if (!name) {
-    printLine("ERROR: Use RMFUNC <name> (Example: RMFUNC Jump)");
+    let category = parts[1];
+    let name = parts[2];
+    if (!name || !category) {
+    printLine("ERROR: Use RMFUNC <category> <name> (Example: RMFUNC XtraCmds Jump)");
     return;
     }
     for (let i = 0; i < MFunctions.length; i++) { 
-    if (MFunctions[i].startsWith(name + "|")) { 
-    MFunctions.splice(i,1); return; 
-    } 
+    if (MFunctions[i].startsWith(category + "|" + name + "|")) { 
+    MFunctions.splice(i, 1);
+    let hasMore = false;
+    for (let j = 0; j < MFunctions.length; j++) {
+      if (MFunctions[j].startsWith(category + "|")) {
+        hasMore = true;
+        break;
+      }
     }
+    if (!hasMore) {
+      let catIndex = MCategory.indexOf(category);
+      if (catIndex !== -1) MCategory.splice(catIndex, 1);
+    }
+
+    return; 
+  } 
+}
+
     //alert(Variables)
     //PKG COMMAND
     } else if (cmd === "PKG") {
@@ -2401,7 +2467,7 @@ kbdDiv.addEventListener("pointerup", function (e) {
     peCtx.clearRect(0, 0, peCanvas.width, peCanvas.height);
     };
 
-    function addBlock(cmd) {
+    function addBlock(cmd, mCat, mName, mParams) {
   let row = document.createElement("div");
   row.dataset.cmd = cmd;
   row.style.cssText = "flex-wrap: wrap; display:flex; align-items:center; gap:6px; background:#2a4d69; padding:8px; margin-bottom:6px; border-radius:6px; min-width: fit-content;";
@@ -2664,6 +2730,17 @@ kbdDiv.addEventListener("pointerup", function (e) {
   } else if (cmd === "RFUNC") {
     row.style.backgroundColor = "#B8336A";
     row.innerHTML = 'Remove/Delete A Function With The Name <input placeholder="Name">';
+  } else if (cmd === "MCALL") {
+    row.style.backgroundColor = "#fca903";
+    let html = `Call ${mName} (${mCat}) <input type="hidden" value="${mCat}"><input type="hidden" value="${mName}">`;
+    if (mParams && mParams !== "none") {
+      let paramList = mParams.split(",");
+      for (let i = 0; i < paramList.length; i++) {
+        let pName = paramList[i].trim();
+        html += ` ${pName} <input placeholder="${pName}">`;
+      }
+    }
+    row.innerHTML = html;
   } else {
     row.style.backgroundColor = "#64748B";
     row.innerHTML = `UNKNOW BLOCK/COMMAND '${cmd}' `;
@@ -2793,6 +2870,9 @@ function saveBlocks() {
   Files[SelectedFileIndex] = fileName + "|" + lines.join("\n");
   closeBlockEditor();
   printLine("Saved file: " + fileName);
+  document.querySelectorAll('.CustomCats').forEach(el => el.remove());
+  document.querySelectorAll('.CustomBlocks').forEach(el => el.remove());
+
 }
 
 function closeBlockEditor() {
@@ -2805,7 +2885,7 @@ function loadLineToBlock(lineText, targetBox, isCopy = false) {
   if (!isCopy) setActive(targetBox);
   let tokens = lineText.split(" ");
   let cmd = tokens[0];
-  addBlock(cmd);
+  spawnBlockFromTokens(tokens);
 
   let row = isCopy ? activeBlock.nextElementSibling : targetBox.lastElementChild;
   let inputs = row.querySelectorAll(":scope > input");
@@ -2834,7 +2914,7 @@ function loadLineToBlock(lineText, targetBox, isCopy = false) {
       let pCmd = pTokens[0];
       let currentBox = boxStack[boxStack.length - 1];
       setActive(currentBox);
-	  addBlock(pCmd);
+	  pawnBlockFromTokens(pTokens);
 	  let newRow = currentBox.lastElementChild;
 	  let pInputs = newRow.querySelectorAll(":scope > input");
 	  let pNest = newRow.querySelector(":scope > .nest");
@@ -2882,6 +2962,23 @@ function clearSelection() {
   activeBlock = blockWorkspace;
   activeBox.style.outline = "none";
   activeBox = blockWorkspace;
+}
+function spawnBlockFromTokens(tokens) {
+  let cmd = tokens[0];
+  if (cmd === "MCALL") {
+    let mCat = tokens[1] || "";
+    let mName = tokens[2] || "";
+    let mParams = "none";
+    for (let i = 0; i < MFunctions.length; i++) {
+      if (MFunctions[i].startsWith(mCat + "|" + mName + "|")) {
+        mParams = MFunctions[i].split("|")[2];
+        break;
+      }
+    }
+    addBlock("MCALL", mCat, mName, mParams);
+  } else {
+    addBlock(cmd);
+  }
 }
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js");
