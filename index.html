@@ -158,8 +158,6 @@
   </style>
 </head>
 <body>
-<body>
-<body>
 <div id="bootScreen" onclick="skipBoot()" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999;">
  <div id="bootContent" style="opacity:0; transition:opacity 0.6s; text-align:center; color:#fff;">
     <img src="RebootOS.png" style="width:90px; height:90px; margin-bottom:12px;">
@@ -1992,7 +1990,7 @@ printLine(" " + rawCommand);
       const btn = document.createElement("button");
       const id = MC[0].toLowerCase(); // Turns "System" into "system"
       btn.innerText = MC[0];
-      btn.style.cssText = "background:#fca903; color:#fff; padding:2px 6px; border-radius:4px; margin-right:4px;";
+      btn.style.cssText = `background:${MC[1] || "#B85A19"}; color:#fff; padding:2px 6px; border-radius:4px; margin-right:4px;`;
       btn.className = 'CustomCats'; 
       btn.onclick = () => filterBlocks(id);
       BlockCat.appendChild(btn);
@@ -2001,10 +1999,12 @@ printLine(" " + rawCommand);
       let MF = MFunctions[i].split("|")
       const btn = document.createElement("button");
       const id = MF[0].toLowerCase(); // Turns "System" into "system"
-      btn.style.cssText = "background:#fca903; color:#fff; border:none; padding:5px 8px; border-radius:4px;";
+      let cColor = getCatColor(MF[0]);
+      btn.style.cssText = "color:#fff; border:none; padding:5px 8px; border-radius:4px;";
+      btn.style.backgroundColor = cColor;
       btn.className = 'CustomBlocks'; 
       btn.innerText = MF[1]
-      btn.onclick = () => { addBlock("MCALL", MF[0], MF[1], MF[2]); clearSelection(); }
+      btn.onclick = () => { addBlock("MCALL", MF[0], MF[1], MF[2], cColor); clearSelection(); };
       btn.dataset.cat = id
       BlockPal.appendChild(btn);
       }
@@ -2038,7 +2038,7 @@ printLine(" " + rawCommand);
       const btn = document.createElement("button");
       const id = MC[0].toLowerCase(); // Turns "System" into "system"
       btn.innerText = MC[0];
-      btn.style.cssText = "background:#fca903; color:#fff; padding:2px 6px; border-radius:4px; margin-right:4px;";
+      btn.style.cssText = `background:${MC[1] || "#B85A19"}; color:#fff; padding:2px 6px; border-radius:4px; margin-right:4px;`;
       btn.onclick = () => filterBlocks(id);
       BlockCat.appendChild(btn);
       btn.className = 'CustomCats'; 
@@ -2047,10 +2047,12 @@ printLine(" " + rawCommand);
       let MF = MFunctions[i].split("|")
       const btn = document.createElement("button");
       const id = MF[0].toLowerCase(); // Turns "System" into "system"
-      btn.style.cssText = "background:#fca903; color:#fff; border:none; padding:5px 8px; border-radius:4px;";
+      let cColor = getCatColor(MF[0]);
+      btn.style.cssText = "color:#fff; border:none; padding:5px 8px; border-radius:4px;";
+      btn.style.backgroundColor = cColor;
       btn.className = 'CustomBlocks'; 
       btn.innerText = MF[1]
-      btn.onclick = () => { addBlock("MCALL", MF[0], MF[1], MF[2]); clearSelection(); }
+      btn.onclick = () => { addBlock("MCALL", MF[0], MF[1], MF[2], cColor); clearSelection(); };
       btn.dataset.cat = id
       BlockPal.appendChild(btn);
       }
@@ -2253,8 +2255,8 @@ printLine(" " + rawCommand);
         return;
     }
     }
-    if (!MCategory.includes(category)) {
-    MCategory.push(category)
+    if (!MCategory.some(c => c.startsWith(category + "|"))) {
+    MCategory.push(category + "|#B85A19");
     printLine("Added Category " + category);
     }
     MFunctions.push(category + "|" + name + "|" + paramNames + "|" + Command)
@@ -2309,17 +2311,28 @@ printLine(" " + rawCommand);
       }
     }
     if (!hasMore) {
-      let catIndex = MCategory.indexOf(category);
+      let catIndex = MCategory.findIndex(c => c.startsWith(category + "|"));
       if (catIndex !== -1) MCategory.splice(catIndex, 1);
     }
 
     return; 
   } 
 }
-
     //alert(Variables)
-    //PKG COMMAND
-    } else if (cmd === "PKG") {
+    //MCOLOR COMMAND
+  } else if (cmd === "MCOLOR") {
+  let category = parts[1];
+  let hex = parts[2];
+  if (!category || !hex) {
+    printLine("ERROR: Use MCOLOR <category> <hex> (Example: MCOLOR Shapes #1D5B9E)");
+    return;
+  }
+  let idx = MCategory.findIndex(c => c.startsWith(category + "|"));
+  if (idx !== -1) MCategory[idx] = category + "|" + hex;
+  else MCategory.push(category + "|" + hex);
+  printLine("Set " + category + " color to " + hex);
+  //PKG COMMAND
+  } else if (cmd === "PKG") {
     let action = parts[1];
     let target = parts[2];
     if (!action || !target) {
@@ -2467,7 +2480,7 @@ kbdDiv.addEventListener("pointerup", function (e) {
     peCtx.clearRect(0, 0, peCanvas.width, peCanvas.height);
     };
 
-    function addBlock(cmd, mCat, mName, mParams) {
+    function addBlock(cmd, mCat, mName, mParams, mColor) {
   let row = document.createElement("div");
   row.dataset.cmd = cmd;
   row.style.cssText = "flex-wrap: wrap; display:flex; align-items:center; gap:6px; background:#2a4d69; padding:8px; margin-bottom:6px; border-radius:6px; min-width: fit-content;";
@@ -2731,7 +2744,7 @@ kbdDiv.addEventListener("pointerup", function (e) {
     row.style.backgroundColor = "#B8336A";
     row.innerHTML = 'Remove/Delete A Function With The Name <input placeholder="Name">';
   } else if (cmd === "MCALL") {
-    row.style.backgroundColor = "#fca903";
+    row.style.backgroundColor = mColor || "#B85A19";
     let html = `Call ${mName} (${mCat}) <input type="hidden" value="${mCat}"><input type="hidden" value="${mName}">`;
     if (mParams && mParams !== "none") {
       let paramList = mParams.split(",");
@@ -2975,10 +2988,19 @@ function spawnBlockFromTokens(tokens) {
         break;
       }
     }
-    addBlock("MCALL", mCat, mName, mParams);
+    addBlock("MCALL", mCat, mName, mParams, getCatColor(mCat));
   } else {
     addBlock(cmd);
   }
+}
+function getCatColor(catName) {
+  for (let i = 0; i < MCategory.length; i++) {
+    if (MCategory[i].startsWith(catName + "|")) {
+      return MCategory[i].split("|")[1];
+    }
+  }
+  return "#B85A19";
+}
 }
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js");
