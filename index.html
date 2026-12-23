@@ -210,92 +210,92 @@ Type HELP or ? to see available commands or ?? to see Advanced Commands.
 
   <!-- Palette: Copy this button to add more blocks later! -->
   <div id="blockPalette" style="max-height: 150px; overflow-y: auto; display: flex; flex-wrap: wrap; gap: 6px; margin-bottom:15px; border-bottom:1px solid #444; padding-bottom:10px;">
-        <button data-cat="sound" style="background:#CF63CF; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('BEEP')">+ BEEP</button>
-    <button data-cat="sound" style="background:#CF63CF; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SMODE')">+ CAHNGE SOUND MODE</button>
-    <button data-cat="draw" style="background:#1D5B9E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('DRAW')">+ DRAW SQAURE</button>
-    <button data-cat="draw" style="background:#1D5B9E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('FDRAW')">+ DRAW RECTANGLE</button>
-    <button data-cat="draw" style="background:#1D5B9E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('CLS')">+ CLEAR SCREEN</button>
-    <button data-cat="draw" style="background:#1D5B9E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SBG')">+ SET BACKGROUND COLOR</button>
-    <button data-cat="math" style="background:#277A3E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('ADD')">+ CHANGE VAR BY X</button>
-    <button data-cat="math" style="background:#277A3E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SUB')">+ CHANGE VAR BY -X</button>
-    <button data-cat="math" style="background:#277A3E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('RAND')">+ RANDOMIZE VAR BETWEEN X AND X</button>
-    <button data-cat="math" style="background:#277A3E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('DIV')">+ DIVIDE VAR BY X</button>
-    <button data-cat="math" style="background:#277A3E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('MUT')">+ MULTIPLIE VAR BY X</button>
-    <button data-cat="math" style="background:#277A3E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('MOD')">+ GET THE REMAINDER OF VAR</button>
-    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SCREEN')">+ SWITCH TO THE SCREEN</button>
-    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('DSW')">+ DEFINE THE SCREEN WIDTH</button>
-    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('DSH')">+ DEFINE THE SCREEN HEIGHT</button>
-    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('DSD')">+ DEFINE THE SCREEN DIMENSIONS</button>
-    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PSW')">+ PRINT THE SCREEN WIDTH</button>
-    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PSH')">+ PRINT THE SCREEN HEIGHT</button>
-    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PSD')">+ PRINT THE SCREEN DIMENSIONS</button>
-    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PRINT')">+ PRINT TEXT ON THE SCREEN</button>
-    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SSHARP')">+ SET THE SCREEN TO SHARP</button>
-    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SSOFT')">+ SET THE SCREEN TO SOFT</button>
-    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SINV')">+ INVERT THE SCREEN COLORS</button>
-    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SNRM')">+ REMOVE THE SCREEN INVERT</button>
-    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SMON')">+ SET THE SCREEN TO BLACK AND WHITE</button>
-    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SCOL')">+ REMOVE THE BLACK AND WHITE FILTER</button>
-    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SPOP')">+ CONTRAST THE SCREEN BETTER</button>
-    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SFLAT')">+ REMOVE THE EXTRA CONTRAST</button>
-    <button data-cat="variables" style="background:#B85A19; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('VAR')">+ CREATE A VARIABLE</button>
-    <button data-cat="variables" style="background:#B85A19; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('RVAR')">+ REMOVE/DELETE A VARIABLE</button>
-    <button data-cat="variables" style="background:#B85A19; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SVAR')">+ SET A VARIABLE TO X</button>
-    <button data-cat="variables" style="background:#B85A19; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('NEG')">+ NEGATE/FLIP A VARIABLE</button>
-    <button data-cat="variables" style="background:#B85A19; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('XCHG')">+ SWAP TWO VARIABLE VALUES</button>
-    <button data-cat="variables" style="background:#B85A19; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('VARS')">+ LIST ALL VARIABLES</button>
-    <button data-cat="loops" style="background:#9C6F14; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('LOOP')">+ LOOP A FILE EVERY X MILLISECONDS</button>
-    <button data-cat="loops" style="background:#9C6F14; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('STOP')">+ STOP ANY ACTIVE LOOP</button>
-    <button data-cat="events" style="background:#6B3FA0; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('CLEARKEYS')">+ CLEAR ALL KEYBINDS</button>
-    <button data-cat="events" style="background:#6B3FA0; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('KBD')">+ SHOW/ENABLE ON SCREEN KEYBOARD</button>
-    <button data-cat="events" style="background:#6B3FA0; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('NKBD')">+ HIDE/DISABLE ON SCREEN KEYBOARD</button>
-    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('//')">+ MAKE A COMMENT</button>
-    <button data-cat="events" style="background:#6B3FA0; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('ONKEY')">+ RUN X WHEN BUTTON IS USED</button>
-    <button data-cat="events" style="background:#6B3FA0; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('MBTN')">+ CREATE A BUTTON</button>
-    <button data-cat="events" style="background:#6B3FA0; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('RBTN')">+ REMOVE A BUTTON</button>
-    <button data-cat="events" style="background:#6B3FA0; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('LBTN')">+ LIST ALL BUTTONS</button>
-    <button data-cat="loops" style="background:#9C6F14; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('REPEAT')">+ REAPEAT X COMMAND X TIMES</button>
-    <button data-cat="logic" style="background:#3b83f6; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('WAIT')">+ WAIT X MILLISECONDS BEFORE RUNNING X COMMAND</button>
-    <button data-cat="logic" style="background:#3b83f6; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('IF')">+ IF CONDITION THEN RUN COMMAND</button>
-    <button data-cat="system" style="background:#6f737a; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SLOG')">+ SHOW/HIDE OUTPUT LOG</button>
-    <button data-cat="system" style="background:#6f737a; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('LOG')">+ LOG TEXT</button>
-    <button data-cat="system" style="background:#6f737a; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('CLEAR')">+ CLEAR TERMIANL TEXT</button>
-    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('BUILD')">+ BUILD A FILE</button>
-    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('EXIT')">+ EXIT A FILE</button>
-    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('READ')">+ READ A FILE</button>
-    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('EDIT')">+ EDIT A FILE</button>
-    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('DELETE')">+ DELETE THE LAST LINE IN A FILE</button>
-    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('RUN')">+ RUN A FILE</button>
-    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('WBUILD')">+ BUILD A FILE IN A FULL EDITOR</button>
-    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('WEDIT')">+ EDIT A FILE IN A FULL EDITOR</button>
-    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('RENAME')">+ RENAME A FILE</button>
-    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('LIST')">+ LIST ALL FILES</button>
-    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('DELFILE')">+ DELETE A FILE</button>
-    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('EXPORT')">+ EXPORT A FILE</button>
-    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('IMPORT')">+ IMPORT A FILE</button>
-    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('WRITE')">+ WRITE TO A FILE</button>
-    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('WBUILD')">+ BUILD A FILE IN A FULL BLOCK EDITOR</button>
-    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('WEDIT')">+ EDIT A FILE IN A FULL BLOCK EDITOR</button>
-    <button data-cat="simulateCommands" style="background:#556B2F; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('STORE')">+ SAVE A OBJECT IN THE RAM</button>
-    <button data-cat="simulateCommands" style="background:#556B2F; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('MEM')">+ CHECK RAM USAGE AND STTORED OBJECTS</button>
-    <button data-cat="simulateCommands" style="background:#556B2F; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SCLEAR')">+ CLEAR THE RAM</button>
-    <button data-cat="simulateCommands" style="background:#556B2F; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SMM')">+ SET THE MAX STORAGE</button>
-     <button data-cat="arrays" style="background:#A63434; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('ARY')">+ CREATE A ARRAY</button>
-    <button data-cat="arrays" style="background:#A63434; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('APV')">+ PUSH A VALUE INTO A ARRAY</button>
-    <button data-cat="arrays" style="background:#A63434; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('AGV')">+ GRAB A VALUE IN A ARRAY AT A INDEX</button>
-    <button data-cat="arrays" style="background:#A63434; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('RARY')">+ REMOVE/DELETE A ARRAY</button>
-    <button data-cat="arrays" style="background:#A63434; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('ASV')">+ SET A VALUE IN A ARRAY AT A INDEX</button>
-    <button data-cat="arrays" style="background:#A63434; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('ARV')">+ REMOVE/DELETE A VALUE IN A ARRAY AT A INDEX</button>
-    <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PBUILD')">+ BUILD A SPRITE/IMAGE</button>
-    <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PEDIT')">+ EDIT A SPRITE/IMAGE</button>
-    <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PRENAME')">+ RENAME A SPRITE/IMAGE</button>
-    <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PDRAW')">+ DRAW A SPRITE/IMAGE</button>
-    <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('DELIMG')">+ DELETE/REMOVE A SPRITE/IMAGE</button>
-    <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PLIST')">+ LIST ALL SPRITES/IMAGES</button>
-    <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PDUP')">+ DUPLICATE A SPRITE/IMAGE</button>
-    <button data-cat="funcs" style="background:#B8336A; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('FUNC')">+ CREATE A FUNCTION</button>
-    <button data-cat="funcs" style="background:#B8336A; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('CALL')">+ CALL A FUNCTION</button>
-    <button data-cat="funcs" style="background:#B8336A; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('RFUNC')">+ REMOVE/DELETE A FUNCTION</button>
+        <button data-cat="sound" style="background:#CF63CF; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('BEEP'); clearSelection()">+ BEEP</button>
+    <button data-cat="sound" style="background:#CF63CF; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SMODE'); clearSelection()">+ CAHNGE SOUND MODE</button>
+    <button data-cat="draw" style="background:#1D5B9E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('DRAW'); clearSelection()">+ DRAW SQAURE</button>
+    <button data-cat="draw" style="background:#1D5B9E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('FDRAW'); clearSelection()">+ DRAW RECTANGLE</button>
+    <button data-cat="draw" style="background:#1D5B9E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('CLS'); clearSelection()">+ CLEAR SCREEN</button>
+    <button data-cat="draw" style="background:#1D5B9E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SBG'); clearSelection()">+ SET BACKGROUND COLOR</button>
+    <button data-cat="math" style="background:#277A3E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('ADD'); clearSelection()">+ CHANGE VAR BY X</button>
+    <button data-cat="math" style="background:#277A3E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SUB'); clearSelection()">+ CHANGE VAR BY -X</button>
+    <button data-cat="math" style="background:#277A3E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('RAND'); clearSelection()">+ RANDOMIZE VAR BETWEEN X AND X</button>
+    <button data-cat="math" style="background:#277A3E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('DIV'); clearSelection()">+ DIVIDE VAR BY X</button>
+    <button data-cat="math" style="background:#277A3E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('MUT'); clearSelection()">+ MULTIPLIE VAR BY X</button>
+    <button data-cat="math" style="background:#277A3E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('MOD'); clearSelection()">+ GET THE REMAINDER OF VAR</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SCREEN'); clearSelection()">+ SWITCH TO THE SCREEN</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('DSW'); clearSelection()">+ DEFINE THE SCREEN WIDTH</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('DSH'); clearSelection()">+ DEFINE THE SCREEN HEIGHT</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('DSD'); clearSelection()">+ DEFINE THE SCREEN DIMENSIONS</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PSW'); clearSelection()">+ PRINT THE SCREEN WIDTH</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PSH'); clearSelection()">+ PRINT THE SCREEN HEIGHT</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PSD'); clearSelection()">+ PRINT THE SCREEN DIMENSIONS</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PRINT'); clearSelection()">+ PRINT TEXT ON THE SCREEN</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SSHARP'); clearSelection()">+ SET THE SCREEN TO SHARP</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SSOFT'); clearSelection()">+ SET THE SCREEN TO SOFT</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SINV'); clearSelection()">+ INVERT THE SCREEN COLORS</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SNRM'); clearSelection()">+ REMOVE THE SCREEN INVERT</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SMON'); clearSelection()">+ SET THE SCREEN TO BLACK AND WHITE</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SCOL'); clearSelection()">+ REMOVE THE BLACK AND WHITE FILTER</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SPOP'); clearSelection()">+ CONTRAST THE SCREEN BETTER</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SFLAT'); clearSelection()">+ REMOVE THE EXTRA CONTRAST</button>
+    <button data-cat="variables" style="background:#B85A19; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('VAR'); clearSelection()">+ CREATE A VARIABLE</button>
+    <button data-cat="variables" style="background:#B85A19; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('RVAR'); clearSelection()">+ REMOVE/DELETE A VARIABLE</button>
+    <button data-cat="variables" style="background:#B85A19; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SVAR'); clearSelection()">+ SET A VARIABLE TO X</button>
+    <button data-cat="variables" style="background:#B85A19; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('NEG'); clearSelection()">+ NEGATE/FLIP A VARIABLE</button>
+    <button data-cat="variables" style="background:#B85A19; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('XCHG'); clearSelection()">+ SWAP TWO VARIABLE VALUES</button>
+    <button data-cat="variables" style="background:#B85A19; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('VARS'); clearSelection()">+ LIST ALL VARIABLES</button>
+    <button data-cat="loops" style="background:#9C6F14; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('LOOP'); clearSelection()">+ LOOP A FILE EVERY X MILLISECONDS</button>
+    <button data-cat="loops" style="background:#9C6F14; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('STOP'); clearSelection()">+ STOP ANY ACTIVE LOOP</button>
+    <button data-cat="events" style="background:#6B3FA0; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('CLEARKEYS'); clearSelection()">+ CLEAR ALL KEYBINDS</button>
+    <button data-cat="events" style="background:#6B3FA0; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('KBD'); clearSelection()">+ SHOW/ENABLE ON SCREEN KEYBOARD</button>
+    <button data-cat="events" style="background:#6B3FA0; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('NKBD'); clearSelection()">+ HIDE/DISABLE ON SCREEN KEYBOARD</button>
+    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('//'); clearSelection()">+ MAKE A COMMENT</button>
+    <button data-cat="events" style="background:#6B3FA0; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('ONKEY'); clearSelection()">+ RUN X WHEN BUTTON IS USED</button>
+    <button data-cat="events" style="background:#6B3FA0; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('MBTN'); clearSelection()">+ CREATE A BUTTON</button>
+    <button data-cat="events" style="background:#6B3FA0; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('RBTN'); clearSelection()">+ REMOVE A BUTTON</button>
+    <button data-cat="events" style="background:#6B3FA0; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('LBTN'); clearSelection()">+ LIST ALL BUTTONS</button>
+    <button data-cat="loops" style="background:#9C6F14; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('REPEAT'); clearSelection()">+ REAPEAT X COMMAND X TIMES</button>
+    <button data-cat="logic" style="background:#3b83f6; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('WAIT'); clearSelection()">+ WAIT X MILLISECONDS BEFORE RUNNING X COMMAND</button>
+    <button data-cat="logic" style="background:#3b83f6; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('IF'); clearSelection()">+ IF CONDITION THEN RUN COMMAND</button>
+    <button data-cat="system" style="background:#6f737a; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SLOG'); clearSelection()">+ SHOW/HIDE OUTPUT LOG</button>
+    <button data-cat="system" style="background:#6f737a; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('LOG'); clearSelection()">+ LOG TEXT</button>
+    <button data-cat="system" style="background:#6f737a; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('CLEAR'); clearSelection()">+ CLEAR TERMIANL TEXT</button>
+    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('BUILD'); clearSelection()">+ BUILD A FILE</button>
+    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('EXIT'); clearSelection()">+ EXIT A FILE</button>
+    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('READ'); clearSelection()">+ READ A FILE</button>
+    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('EDIT'); clearSelection()">+ EDIT A FILE</button>
+    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('DELETE'); clearSelection()">+ DELETE THE LAST LINE IN A FILE</button>
+    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('RUN'); clearSelection()">+ RUN A FILE</button>
+    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('WBUILD'); clearSelection()">+ BUILD A FILE IN A FULL EDITOR</button>
+    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('WEDIT'); clearSelection()">+ EDIT A FILE IN A FULL EDITOR</button>
+    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('RENAME'); clearSelection()">+ RENAME A FILE</button>
+    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('LIST'); clearSelection()">+ LIST ALL FILES</button>
+    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('DELFILE'); clearSelection()">+ DELETE A FILE</button>
+    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('EXPORT'); clearSelection()">+ EXPORT A FILE</button>
+    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('IMPORT'); clearSelection()">+ IMPORT A FILE</button>
+    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('WRITE'); clearSelection()">+ WRITE TO A FILE</button>
+    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('WBUILD'); clearSelection()">+ BUILD A FILE IN A FULL BLOCK EDITOR</button>
+    <button data-cat="files" style="background:#454D59; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('WEDIT'); clearSelection()">+ EDIT A FILE IN A FULL BLOCK EDITOR</button>
+    <button data-cat="simulateCommands" style="background:#556B2F; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('STORE'); clearSelection()">+ SAVE A OBJECT IN THE RAM</button>
+    <button data-cat="simulateCommands" style="background:#556B2F; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('MEM'); clearSelection()">+ CHECK RAM USAGE AND STTORED OBJECTS</button>
+    <button data-cat="simulateCommands" style="background:#556B2F; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SCLEAR'); clearSelection()">+ CLEAR THE RAM</button>
+    <button data-cat="simulateCommands" style="background:#556B2F; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SMM'); clearSelection()">+ SET THE MAX STORAGE</button>
+     <button data-cat="arrays" style="background:#A63434; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('ARY'); clearSelection()">+ CREATE A ARRAY</button>
+    <button data-cat="arrays" style="background:#A63434; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('APV'); clearSelection()">+ PUSH A VALUE INTO A ARRAY</button>
+    <button data-cat="arrays" style="background:#A63434; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('AGV'); clearSelection()">+ GRAB A VALUE IN A ARRAY AT A INDEX</button>
+    <button data-cat="arrays" style="background:#A63434; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('RARY'); clearSelection()">+ REMOVE/DELETE A ARRAY</button>
+    <button data-cat="arrays" style="background:#A63434; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('ASV'); clearSelection()">+ SET A VALUE IN A ARRAY AT A INDEX</button>
+    <button data-cat="arrays" style="background:#A63434; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('ARV'); clearSelection()">+ REMOVE/DELETE A VALUE IN A ARRAY AT A INDEX</button>
+    <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PBUILD'); clearSelection()">+ BUILD A SPRITE/IMAGE</button>
+    <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PEDIT'); clearSelection()">+ EDIT A SPRITE/IMAGE</button>
+    <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PRENAME'); clearSelection()">+ RENAME A SPRITE/IMAGE</button>
+    <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PDRAW'); clearSelection()">+ DRAW A SPRITE/IMAGE</button>
+    <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('DELIMG'); clearSelection()">+ DELETE/REMOVE A SPRITE/IMAGE</button>
+    <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PLIST'); clearSelection()">+ LIST ALL SPRITES/IMAGES</button>
+    <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PDUP'); clearSelection()">+ DUPLICATE A SPRITE/IMAGE</button>
+    <button data-cat="funcs" style="background:#B8336A; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('FUNC'); clearSelection()">+ CREATE A FUNCTION</button>
+    <button data-cat="funcs" style="background:#B8336A; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('CALL'); clearSelection()">+ CALL A FUNCTION</button>
+    <button data-cat="funcs" style="background:#B8336A; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('RFUNC'); clearSelection()">+ REMOVE/DELETE A FUNCTION</button>
   </div>
   <!-- Workspace where added blocks appear -->
   <div id="blockWorkspace"></div>
@@ -692,11 +692,11 @@ printLine(" " + rawCommand);
         printLine("---------------------------------------------");
         printLine("  NOTE: Any command that runs another command (IF, ONKEY, REPEAT, WAIT, WRITE, FUNC) must be first on the line when using ;");
         printLine("  Tip: 'held' in ONKEY only works while a LOOP is running (use 'pressed' without a loop).");
-		if (MFunctions.length > 0) {
-        printLine("=== INSTALLED EXTENSIONS ===");
+        if (MFunctions.length > 0) {
+        printLine("  === INSTALLED EXTENSIONS ===");
         for (let i = 0; i < MFunctions.length; i++) {
         let mParts = MFunctions[i].split("|");
-        printLine("MCALL " + mParts[0] + " (" + mParts[1] + ")");
+        printLine("  MCALL " + mParts[0] + " (" + mParts[1] + ")");
         }
         }
       } else if (cmd === "??") {
@@ -723,10 +723,10 @@ printLine(" " + rawCommand);
         printLine("  PKG INSTALL <name>               - Load a package from repo into Terminal (Text Only)");
         printLine("  PKG URL <link>                   - Load a package from a raw URL (Text Only)");
         if (MFunctions.length > 0) {
-        printLine("=== INSTALLED EXTENSIONS ===");
+        printLine("  === INSTALLED EXTENSIONS ===");
         for (let i = 0; i < MFunctions.length; i++) {
         let mParts = MFunctions[i].split("|");
-        printLine("MCALL " + mParts[0] + " (" + mParts[1] + ")");
+        printLine("  MCALL " + mParts[0] + " (" + mParts[1] + ")");
         }
         }
         //STORE COMMAND
@@ -2405,7 +2405,6 @@ kbdDiv.addEventListener("pointerup", function (e) {
   let row = document.createElement("div");
   row.dataset.cmd = cmd;
   row.style.cssText = "flex-wrap: wrap; display:flex; align-items:center; gap:6px; background:#2a4d69; padding:8px; margin-bottom:6px; border-radius:6px; min-width: fit-content;";
-
   if (cmd === "BEEP") {
     row.style.backgroundColor = "#CF63CF";
     row.innerHTML = 'Beep  frequency <input placeholder="freq" style="width:50px">  for <input placeholder="ms" style="width:50px">  milliseconds';
@@ -2693,11 +2692,25 @@ kbdDiv.addEventListener("pointerup", function (e) {
   let MoveUp = document.createElement("button");
   MoveUp.textContent = "▲";
   MoveUp.style.marginLeft = "auto";
-  MoveUp.onclick = function() { row.parentNode.insertBefore(row, row.previousElementSibling); };
+  MoveUp.onclick = function(e) { 
+  e.stopPropagation();
+  row.parentNode.insertBefore(row, row.previousElementSibling); 
+  activeBlock.style.outline = "none";
+  activeBlock = blockWorkspace;
+  activeBox.style.outline = "none";
+  activeBox = blockWorkspace;
+  };
   row.appendChild(MoveUp);
   let MoveDown = document.createElement("button");
   MoveDown.textContent = "▼";
-  MoveDown.onclick = function() { row.parentNode.insertBefore(row.nextElementSibling, row); };
+  MoveDown.onclick = function(e) { 
+  e.stopPropagation();
+  row.parentNode.insertBefore(row.nextElementSibling, row); 
+  activeBlock.style.outline = "none";
+  activeBlock = blockWorkspace;
+  activeBox.style.outline = "none";
+  activeBox = blockWorkspace;
+  };
   row.appendChild(MoveDown);
   let copyBtn = document.createElement("button");
   copyBtn.textContent = "Copy";
@@ -2708,11 +2721,22 @@ kbdDiv.addEventListener("pointerup", function (e) {
   activeBox = row.parentNode;
   loadLineToBlock(code, row.parentNode, true);
   //runCommand("BEEP 650 25");
+  activeBlock.style.outline = "none";
+  activeBlock = blockWorkspace;
+  activeBox.style.outline = "none";
+  activeBox = blockWorkspace;
   };
   row.appendChild(copyBtn); 
   let delBtn = document.createElement("button");
   delBtn.textContent = "X";
-  delBtn.onclick = function() { activeBlock = blockWorkspace; row.remove(); };
+  delBtn.onclick = function(e) { 
+  e.stopPropagation();
+  row.remove(); 
+  activeBlock.style.outline = "none";
+  activeBlock = blockWorkspace;
+  activeBox.style.outline = "none";
+  activeBox = blockWorkspace;
+  };
   row.appendChild(delBtn); 
   //blockWorkspace.appendChild(row);
   if (activeBlock !== blockWorkspace) {
@@ -2720,6 +2744,10 @@ kbdDiv.addEventListener("pointerup", function (e) {
   } else {
   activeBox.appendChild(row);
   }
+  //activeBlock.style.outline = "none";
+  //activeBlock = blockWorkspace;
+  //activeBox.style.outline = "none";
+  //activeBox = blockWorkspace;
 }
 function setActiveBlock(block) {
 activeBox.style.outline = "none";
@@ -2848,6 +2876,12 @@ function parseCoord(raw) {
     let num = Number(getValue(str));
     return isNaN(num) ? null : num + "px";
   }
+}
+function clearSelection() {
+  activeBlock.style.outline = "none";
+  activeBlock = blockWorkspace;
+  activeBox.style.outline = "none";
+  activeBox = blockWorkspace;
 }
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js");
