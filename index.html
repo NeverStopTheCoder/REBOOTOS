@@ -2751,7 +2751,8 @@ kbdDiv.addEventListener("pointerup", function (e) {
       let paramList = mParams.split(",");
       for (let i = 0; i < paramList.length; i++) {
         let pName = paramList[i].trim();
-        html += ` ${pName} <input placeholder="${pName}">`;
+        let cleanParam = pName.replaceAll("_", " ");
+        html += ` ${cleanParam} <input placeholder="${cleanParam}">`;
       }
     }
     row.innerHTML = html;
