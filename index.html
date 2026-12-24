@@ -1989,8 +1989,8 @@ printLine(" " + rawCommand);
       for (let i = 0; i < MCategory.length; i++) {
       let MC = MCategory[i].split("|")
       const btn = document.createElement("button");
-      const id = MC[0].toLowerCase(); // Turns "System" into "system"
-      btn.innerText = MC[0];
+      const id = MC[0].toLowerCase().replaceAll("_", " "); // Turns "System" into "system"
+      btn.innerText = MC[0].replaceAll("_", " ");
       btn.style.cssText = `background:${MC[1] || "#B85A19"}; color:#fff; padding:2px 6px; border-radius:4px; margin-right:4px;`;
       btn.className = 'CustomCats'; 
       btn.onclick = () => filterBlocks(id);
@@ -1999,12 +1999,12 @@ printLine(" " + rawCommand);
       for (let i = 0; i < MFunctions.length; i++) {
       let MF = MFunctions[i].split("|")
       const btn = document.createElement("button");
-      const id = MF[0].toLowerCase(); // Turns "System" into "system"
+      const id = MF[0].toLowerCase().replaceAll("_", " "); // Turns "System" into "system"
       let cColor = getCatColor(MF[0]);
       btn.style.cssText = "color:#fff; border:none; padding:5px 8px; border-radius:4px;";
       btn.style.backgroundColor = cColor;
       btn.className = 'CustomBlocks'; 
-      btn.innerText = "+" + " " + MF[1].toUpperCase();
+      btn.innerText = "+" + " " + MF[1].toUpperCase().replaceAll("_", " ");
       btn.onclick = () => { addBlock("MCALL", MF[0], MF[1], MF[2], cColor); clearSelection(); };
       btn.dataset.cat = id
       BlockPal.appendChild(btn);
@@ -2037,8 +2037,8 @@ printLine(" " + rawCommand);
       for (let i = 0; i < MCategory.length; i++) {
       let MC = MCategory[i].split("|")
       const btn = document.createElement("button");
-      const id = MC[0].toLowerCase(); // Turns "System" into "system"
-      btn.innerText = MC[0];
+      const id = MC[0].toLowerCase().replaceAll("_", " "); // Turns "System" into "system"
+      btn.innerText = MC[0].replaceAll("_", " ");
       btn.style.cssText = `background:${MC[1] || "#B85A19"}; color:#fff; padding:2px 6px; border-radius:4px; margin-right:4px;`;
       btn.onclick = () => filterBlocks(id);
       BlockCat.appendChild(btn);
@@ -2047,12 +2047,12 @@ printLine(" " + rawCommand);
       for (let i = 0; i < MFunctions.length; i++) {
       let MF = MFunctions[i].split("|")
       const btn = document.createElement("button");
-      const id = MF[0].toLowerCase(); // Turns "System" into "system"
+      const id = MF[0].toLowerCase().replaceAll("_", " "); // Turns "System" into "system"
       let cColor = getCatColor(MF[0]);
       btn.style.cssText = "color:#fff; border:none; padding:5px 8px; border-radius:4px;";
       btn.style.backgroundColor = cColor;
       btn.className = 'CustomBlocks'; 
-      btn.innerText = "+" + " " + MF[1].toUpperCase();
+      btn.innerText = "+" + " " + MF[1].toUpperCase().replaceAll("_", " ");
       btn.onclick = () => { addBlock("MCALL", MF[0], MF[1], MF[2], cColor); clearSelection(); };
       btn.dataset.cat = id
       BlockPal.appendChild(btn);
@@ -2746,7 +2746,7 @@ kbdDiv.addEventListener("pointerup", function (e) {
     row.innerHTML = 'Remove/Delete A Function With The Name <input placeholder="Name">';
   } else if (cmd === "MCALL") {
     row.style.backgroundColor = mColor || "#B85A19";
-    let html = `${mName} <input type="hidden" value="${mCat}"><input type="hidden" value="${mName}">`;
+    let html = `${mName.replaceAll("_", " ")} <input type="hidden" value="${mCat}"><input type="hidden" value="${mName}">`;
     if (mParams && mParams !== "none") {
       let paramList = mParams.split(",");
       for (let i = 0; i < paramList.length; i++) {
