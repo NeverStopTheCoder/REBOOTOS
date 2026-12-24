@@ -2004,7 +2004,7 @@ printLine(" " + rawCommand);
       btn.style.cssText = "color:#fff; border:none; padding:5px 8px; border-radius:4px;";
       btn.style.backgroundColor = cColor;
       btn.className = 'CustomBlocks'; 
-      btn.innerText = MF[1]
+      btn.innerText = "+" + " " + MF[1].toUpperCase();
       btn.onclick = () => { addBlock("MCALL", MF[0], MF[1], MF[2], cColor); clearSelection(); };
       btn.dataset.cat = id
       BlockPal.appendChild(btn);
@@ -2052,7 +2052,7 @@ printLine(" " + rawCommand);
       btn.style.cssText = "color:#fff; border:none; padding:5px 8px; border-radius:4px;";
       btn.style.backgroundColor = cColor;
       btn.className = 'CustomBlocks'; 
-      btn.innerText = MF[1]
+      btn.innerText = "+" + " " + MF[1].toUpperCase();
       btn.onclick = () => { addBlock("MCALL", MF[0], MF[1], MF[2], cColor); clearSelection(); };
       btn.dataset.cat = id
       BlockPal.appendChild(btn);
@@ -2746,7 +2746,7 @@ kbdDiv.addEventListener("pointerup", function (e) {
     row.innerHTML = 'Remove/Delete A Function With The Name <input placeholder="Name">';
   } else if (cmd === "MCALL") {
     row.style.backgroundColor = mColor || "#B85A19";
-    let html = `Call ${mName} (${mCat}) <input type="hidden" value="${mCat}"><input type="hidden" value="${mName}">`;
+    let html = `${mName} <input type="hidden" value="${mCat}"><input type="hidden" value="${mName}">`;
     if (mParams && mParams !== "none") {
       let paramList = mParams.split(",");
       for (let i = 0; i < paramList.length; i++) {
