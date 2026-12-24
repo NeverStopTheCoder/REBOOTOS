@@ -710,7 +710,7 @@ printLine(" " + rawCommand);
         printLine("  FUNC <name> <command> - Create a Function");
         printLine("  CALL <name>          - Call a Function");
         printLine("  RFUNC <name>         - Remove/Delete a Function");
-        printLine("  FRENAME <oldname> <newname>  - Rename a Function");
+        printLine("  FRENAME <oldname> <newname> - Rename a Function");
         printLine("---------------------------------------------");
         printLine("  NOTE: Any command that runs another command (IF, ONKEY, REPEAT, WAIT, WRITE, FUNC) must be first on the line when using ;");
         printLine("  Tip: 'held' in ONKEY only works while a LOOP is running (use 'pressed' without a loop).");
@@ -745,6 +745,7 @@ printLine(" " + rawCommand);
         printLine("  PKG INSTALL <name>               - Load a package from repo into Terminal (Text Only)");
         printLine("  PKG URL <link>                   - Load a package from a raw URL (Text Only)");
         printLine("  MCOLOR <category> <hex>          - Set the block editor color for a custom category");
+		printLine("  MFRENAME <category> <oldname> <newname> - Rename a Make Function in a Category");
         if (MFunctions.length > 0) {
         printLine("  === INSTALLED EXTENSIONS ===");
         for (let i = 0; i < MFunctions.length; i++) {
