@@ -294,6 +294,7 @@ Type HELP or ? to see available commands or ?? to see Advanced Commands.
     <button data-cat="funcs" style="background:#B8336A; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('FUNC'); clearSelection()">+ CREATE A FUNCTION</button>
     <button data-cat="funcs" style="background:#B8336A; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('CALL'); clearSelection()">+ CALL A FUNCTION</button>
     <button data-cat="funcs" style="background:#B8336A; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('RFUNC'); clearSelection()">+ REMOVE/DELETE A FUNCTION</button>
+    <button data-cat="funcs" style="background:#B8336A; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('FRENAME'); clearSelection()">+ RENAME A FUNCTION</button>
   </div>
   <!-- Workspace where added blocks appear -->
   <div id="blockWorkspace"></div>
@@ -339,6 +340,8 @@ background-size: 16px 16px;
     let Functions = [];
     let MFunctions = [];
     let MCategory = [];
+    let RecentCmds = [];
+    let OnCmd = RecentCmds.length;
     let gameLoop = null;
     let CurrentFile = "";
     let CurrentLine = 0;
@@ -539,6 +542,8 @@ if (input.includes("*")) {
 
         if (rawCommand === "") return;
 
+        RecentCmds.push(rawCommand)
+        OnCmd = RecentCmds.length;
         printLine("reboot> " + rawCommand);
         runCommand(rawCommand);
 
@@ -568,6 +573,21 @@ if (input.includes("*")) {
         Files[SelectedFileIndex] += (Files[SelectedFileIndex].endsWith("|") ? "" : "\n") + rawCommand;
 printLine(" " + rawCommand);
         }
+      } else if (event.key === "ArrowUp") {
+      event.preventDefault()
+      if (OnCmd > 0) {
+      OnCmd -= 1
+      cmdInput.value = RecentCmds[OnCmd]
+      }
+      } else if (event.key === "ArrowDown") {
+      event.preventDefault()
+      if (OnCmd < RecentCmds.length - 1) {
+      OnCmd += 1
+      cmdInput.value = RecentCmds[OnCmd]
+      } else {
+      OnCmd = RecentCmds.length;
+      cmdInput.value = "";
+      }
       }
     });
 
@@ -690,6 +710,7 @@ printLine(" " + rawCommand);
         printLine("  FUNC <name> <command> - Create a Function");
         printLine("  CALL <name>          - Call a Function");
         printLine("  RFUNC <name>         - Remove/Delete a Function");
+        printLine("  FRENAME <oldname> <newname>  - Rename a Function");
         printLine("---------------------------------------------");
         printLine("  NOTE: Any command that runs another command (IF, ONKEY, REPEAT, WAIT, WRITE, FUNC) must be first on the line when using ;");
         printLine("  Tip: 'held' in ONKEY only works while a LOOP is running (use 'pressed' without a loop).");
@@ -718,12 +739,12 @@ printLine(" " + rawCommand);
         printLine("  PLIST                       - List the names of all Sprites/Images");
         printLine("  PDUP <name> <name>          - Duplicates a Sprite Image and saves it as another name");
         printLine("--------------EXTENSION Commands--------------");
-        printLine("  MFUNC <category> <name> <inputs|none> <cmd> - Define an extension function (Text Mode Only)");
-        printLine("  MCALL <category> <name> [inputs...]         - Run an installed extension function (Text Mode Only)");
-        printLine("  RMFUNC <category> <name>                    - Remove an installed extension function (Text Mode Only)");
-        printLine("  PKG INSTALL <name>           - Load a package from repo into Terminal (Text Only)");
-        printLine("  PKG URL <link>               - Load a package from a raw URL (Text Only)");
-		printLine("  MCOLOR <category> <hex>      - Set the block editor color for a custom category (Text Mode Only)");
+        printLine("  MFUNC <name> <inputs|none> <cmd> - Define an extension function (Text Mode Only)");
+        printLine("  MCALL <name> [inputs...]         - Run an installed extension function");
+        printLine("  RMFUNC <name>                    - Remove an installed extension function (Text Mode Only)");
+        printLine("  PKG INSTALL <name>               - Load a package from repo into Terminal (Text Only)");
+        printLine("  PKG URL <link>                   - Load a package from a raw URL (Text Only)");
+        printLine("  MCOLOR <category> <hex>          - Set the block editor color for a custom category");
         if (MFunctions.length > 0) {
         printLine("  === INSTALLED EXTENSIONS ===");
         for (let i = 0; i < MFunctions.length; i++) {
@@ -1169,6 +1190,12 @@ printLine(" " + rawCommand);
     if (!oldname || !newname) {
     printLine("ERROR: Use RENAME <oldname> <newname> (Example: RENAME MyFile MyFileNew)");
     return;
+    }
+    for (let i = 0; i < Files.length; i++) {
+    if (Files[i].startsWith(newname + "|")) {
+    printLine("ERROR: A File With That Name Already Exists");
+    return;
+    }
     }
     for (let i = 0; i < Files.length; i++) { 
     if (Files[i].startsWith(oldname + "|")) { 
@@ -1881,6 +1908,12 @@ printLine(" " + rawCommand);
     printLine("ERROR: Use PRENAME <oldname> <newname> (Example: PRENAME MyImage MyImageNew)");
     return;
     }
+    for (let i = 0; i < Sprites.length; i++) {
+    if (Sprites[i].startsWith(newname + "|")) {
+    printLine("ERROR: A Sprite With That Name Already Exists");
+    return;
+    }
+    }
     for (let i = 0; i < Sprites.length; i++) { 
     if (Sprites[i].startsWith(oldname + "|")) { 
     let rest = Sprites[i].split("|").slice(1).join("|");
@@ -2368,6 +2401,53 @@ printLine(" " + rawCommand);
         .catch(err => {
             printLine("ERROR: Could not load package '" + target + "'");
         });
+    //FRENAME COMMAND
+    } else if (cmd === "FRENAME") {
+    let oldname = parts[1];
+    let newname = parts[2];
+    if (!oldname || !newname) {
+    printLine("ERROR: Use FRENAME <oldname> <newname> (Example: FRENAME MyFunc MyFuncNew)");
+    return;
+    }
+    for (let i = 0; i < Functions.length; i++) {
+    if (Functions[i].startsWith(newname + "|")) {
+    printLine("ERROR: A Function With That Name Already Exists");
+    return;
+    }
+    }
+    for (let i = 0; i < Functions.length; i++) { 
+    if (Functions[i].startsWith(oldname + "|")) { 
+    let rest = Functions[i].split("|").slice(1).join("|");
+    Functions[i] = newname + "|" + rest;
+    printLine("Updated " + oldname + " to " + newname);
+    return;
+    } 
+    }
+    printLine("ERROR: Functions '" + oldname + "' not found.");
+    //MFRENAME COMMAND
+    } else if (cmd === "MFRENAME") {
+    let category = parts[1];
+    let oldname = parts[2];
+    let newname = parts[3];
+    if (!oldname || !newname|| !category) {
+    printLine("ERROR: Use MFRENAME <category> <oldname> <newname> (Example: MFRENAME MyCategory MyMakeFunc MyMakeFuncNew)");
+    return;
+    }
+    for (let i = 0; i < MFunctions.length; i++) {
+    if (MFunctions[i].startsWith(category + "|" + newname + "|")) {
+    printLine("ERROR: A Make Function With That Name Already Exists");
+    return;
+    }
+    }
+    for (let i = 0; i < MFunctions.length; i++) { 
+    if (MFunctions[i].startsWith(category + "|" + oldname + "|")) { 
+    let rest = MFunctions[i].split("|").slice(2).join("|");
+    MFunctions[i] = category + "|" + newname + "|" + rest;
+    printLine("Updated " + oldname + " in " + category + " to " + newname);
+    return;
+    } 
+    }
+    printLine("ERROR: MakeFunctions '" + oldname + "' not found.");
     //UNKNOWN COMMAND
     } else {
     printLine("UNKNOWN COMMAND: " + cmd + " (Type HELP or ? or ??)");
@@ -2744,6 +2824,9 @@ kbdDiv.addEventListener("pointerup", function (e) {
   } else if (cmd === "RFUNC") {
     row.style.backgroundColor = "#B8336A";
     row.innerHTML = 'Remove/Delete A Function With The Name <input placeholder="Name">';
+  } else if (cmd === "FRENAME") {
+    row.style.backgroundColor = "#B8336A";
+    row.innerHTML = 'Rename A Function With The Name <input placeholder="Name"> To The Name <input placeholder="Name">';     
   } else if (cmd === "MCALL") {
     row.style.backgroundColor = mColor || "#B85A19";
     let html = `${mName.replaceAll("_", " ")} <input type="hidden" value="${mCat}"><input type="hidden" value="${mName}">`;
