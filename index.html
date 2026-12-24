@@ -746,6 +746,7 @@ printLine(" " + rawCommand);
         printLine("  PKG URL <link>               - Load a package from a raw URL (Text Only)");
         printLine("  MCOLOR <category> <hex>      - Set the block editor color for a custom category (Text Mode Only)");
         printLine("  MFRENAME <category> <oldname> <newname> - Rename a Make Function in a Category (Text Mode Only)");
+       // printLine("  MCRENAME <oldname> <newname> - Rename a Make Function Category (Text Mode Only)");
         if (MFunctions.length > 0) {
         printLine("  === INSTALLED EXTENSIONS ===");
         for (let i = 0; i < MFunctions.length; i++) {
@@ -2035,11 +2036,12 @@ printLine(" " + rawCommand);
       const btn = document.createElement("button");
       const id = MF[0].toLowerCase().replaceAll("_", " "); // Turns "System" into "system"
       let cColor = getCatColor(MF[0]);
+      let hasNest = MF[3].includes("{code}");
       btn.style.cssText = "color:#fff; border:none; padding:5px 8px; border-radius:4px;";
       btn.style.backgroundColor = cColor;
       btn.className = 'CustomBlocks'; 
       btn.innerText = "+" + " " + MF[1].toUpperCase().replaceAll("_", " ");
-      btn.onclick = () => { addBlock("MCALL", MF[0], MF[1], MF[2], cColor); clearSelection(); };
+      btn.onclick = () => { addBlock("MCALL", MF[0], MF[1], MF[2], cColor, hasNest); clearSelection(); };
       btn.dataset.cat = id
       BlockPal.appendChild(btn);
       }
@@ -2083,11 +2085,12 @@ printLine(" " + rawCommand);
       const btn = document.createElement("button");
       const id = MF[0].toLowerCase().replaceAll("_", " "); // Turns "System" into "system"
       let cColor = getCatColor(MF[0]);
+      let hasNest = MF[3].includes("{code}");
       btn.style.cssText = "color:#fff; border:none; padding:5px 8px; border-radius:4px;";
       btn.style.backgroundColor = cColor;
       btn.className = 'CustomBlocks'; 
       btn.innerText = "+" + " " + MF[1].toUpperCase().replaceAll("_", " ");
-      btn.onclick = () => { addBlock("MCALL", MF[0], MF[1], MF[2], cColor); clearSelection(); };
+      btn.onclick = () => { addBlock("MCALL", MF[0], MF[1], MF[2], cColor, hasNest); clearSelection(); };
       btn.dataset.cat = id
       BlockPal.appendChild(btn);
       }
@@ -2318,6 +2321,9 @@ printLine(" " + rawCommand);
         }
         }
         //printLine("DEBUG: " + codeToRun);
+        let paramCount = Func[2] === "none" ? 0 : paramNames.length;
+        let nestedCode = inputs.slice(paramCount).join(" ");
+        codeToRun = codeToRun.replaceAll("{code}", nestedCode);
         let lines = codeToRun.split("&&");
         for (let k = 0; k < lines.length; k++) {
         runCommand(lines[k].trim());
@@ -2562,7 +2568,7 @@ kbdDiv.addEventListener("pointerup", function (e) {
     peCtx.clearRect(0, 0, peCanvas.width, peCanvas.height);
     };
 
-    function addBlock(cmd, mCat, mName, mParams, mColor) {
+    function addBlock(cmd, mCat, mName, mParams, mColor, hasNest) {
   let row = document.createElement("div");
   row.dataset.cmd = cmd;
   row.style.cssText = "flex-wrap: wrap; display:flex; align-items:center; gap:6px; background:#2a4d69; padding:8px; margin-bottom:6px; border-radius:6px; min-width: fit-content;";
@@ -2839,6 +2845,9 @@ kbdDiv.addEventListener("pointerup", function (e) {
         html += ` ${cleanParam} <input placeholder="${cleanParam}">`;
       }
     }
+    if (hasNest) {
+    html += ' <div class="nest" style="min-width: 180px; width: 100%; flex: 1 1 100%; box-sizing: border-box; min-height:26px;     background:#111; padding:5px; margin-top:4px; border-radius:4px;"></div>';
+    }
     row.innerHTML = html;
   } else {
     row.style.backgroundColor = "#64748B";
@@ -3068,13 +3077,16 @@ function spawnBlockFromTokens(tokens) {
     let mCat = tokens[1] || "";
     let mName = tokens[2] || "";
     let mParams = "none";
+    let hasNest = false;
     for (let i = 0; i < MFunctions.length; i++) {
       if (MFunctions[i].startsWith(mCat + "|" + mName + "|")) {
-        mParams = MFunctions[i].split("|")[2];
+        let parts = MFunctions[i].split("|");
+        mParams = parts[2];
+        hasNest = parts[3].includes("{code}");
         break;
       }
     }
-    addBlock("MCALL", mCat, mName, mParams, getCatColor(mCat));
+    addBlock("MCALL", mCat, mName, mParams, getCatColor(mCat), hasNest);
   } else {
     addBlock(cmd);
   }
