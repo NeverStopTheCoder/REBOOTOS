@@ -15,3 +15,12 @@ MFUNC Math+ Square var MUT {var} {var}
 MFUNC Math+ Double var MUT {var} 2
 MFUNC Math+ Half var DIV {var} 2
 MFUNC Math+ Percent_Of var,percent MUT {var} {percent} && DIV {var} 100
+
+//Logic+
+MCOLOR Logic+ #3b83f6
+
+MFUNC Logic+ If_Between var,min,max IF {var} >= {min} IF {var} <= {max} {code}
+MFUNC Logic+ If_Outside var,min,max IF {var} < {min} {code} && IF {var} > {max} {code}
+MFUNC Logic+ If_Both_Equal var1,val1,var2,val2 IF {var1} = {val1} IF {var2} = {val2} {code}
+MFUNC Logic+ Percent_Chance percent VAR _rng 0 && RAND _rng 1 100 && IF _rng <= {percent} {code}
+MFUNC Logic+ Run_Once flag VAR {flag} 0 && IF {flag} = 0 SVAR {flag} 1 : {code}
