@@ -1,7 +1,17 @@
 // REBOOT OS Base Extensions Pack
+//Sounds+ 
 MCOLOR Sounds+ #CF63CF
 
 MFUNC Sounds+ Play_Coin_Sound none BEEP 987 70 && WAIT 70 BEEP 1318 180
 MFUNC Sounds+ Play_Laser_Sound none BEEP 1200 40 && WAIT 40 BEEP 800 40 && WAIT 80 BEEP 400 60
 MFUNC Sounds+ Play_PowerUp_Sound none BEEP 440 60 && WAIT 60 BEEP 554 60 && WAIT 120 BEEP 659 60 && WAIT 180 BEEP 880 140
 MFUNC Sounds+ Play_GameOver_Sound none BEEP 440 120 && WAIT 130 BEEP 392 120 && WAIT 260 BEEP 349 120 && WAIT 390 BEEP 330 260
+
+//Math+
+MCOLOR Math+ #1D5B9E
+
+MFUNC Math+ Clamp var,min,max IF {var} < {min} SVAR {var} {min} && IF {var} > {max} SVAR {var} {max}
+MFUNC Math+ Square var MUT {var} {var}
+MFUNC Math+ Double var MUT {var} 2
+MFUNC Math+ Half var DIV {var} 2
+MFUNC Math+ Percent_Of var,percent MUT {var} {percent} && DIV {var} 100
