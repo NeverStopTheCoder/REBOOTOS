@@ -158,6 +158,7 @@
   </style>
 </head>
 <body>
+<body>
 <div id="bootScreen" onclick="skipBoot()" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999;">
  <div id="bootContent" style="opacity:0; transition:opacity 0.6s; text-align:center; color:#fff;">
     <img src="RebootOS.png" style="width:90px; height:90px; margin-bottom:12px;">
@@ -364,6 +365,10 @@ background-size: 16px 16px;
     let BlockPal = document.getElementById("blockPalette");
     let activeBox = blockWorkspace;
     let activeBlock = blockWorkspace;
+    const termAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    let keySfxEnabled = true;
+    const keySfxVolume = 0.09;
+    const ignoredKeySfx = ["Shift", "Control", "Alt", "Meta", "CapsLock", "Tab"];
     function setActive(box) {
     activeBlock.style.outline = "none";
     activeBlock = blockWorkspace;
@@ -424,7 +429,25 @@ function skipBoot() {
   bootScreen.style.display = "none";
   cmdInput.focus();
 }
+function playStartupChime() {
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const notes = [523.25, 659.25, 783.99, 1046.50];
+  const noteLength = 0.12;
+  notes.forEach((freq, index) => {
+    const startTime = audioCtx.currentTime + (index * noteLength);
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "triangle"; 
+    osc.frequency.setValueAtTime(freq, startTime);
 
+    gain.gain.setValueAtTime(0.15, startTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.4);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(startTime);
+    osc.stop(startTime + 0.4);
+  });
+}
     // 2. How Switching Between Terminal and Screen Works
     function toggleMode() {
       if (showingScreen === false) {
@@ -3162,6 +3185,102 @@ function rgbaToHex(pixelData) {
   let b = pixelData[2].toString(16).padStart(2, "0");
   return "#" + r + g + b;
 }
+
+function play1980sKey(phase = "down", isHeavyKey = false) {
+  if (!keySfxEnabled) return;
+  if (termAudioCtx.state === "suspended") termAudioCtx.resume();
+
+  const now = termAudioCtx.currentTime;
+  const masterVol = keySfxVolume * (phase === "up" ? 0.52 : 1.0) * (isHeavyKey ? 1.3 : 1.0);
+  const dur = phase === "down" ? 0.032 : 0.022;
+
+  const bufSize = Math.floor(termAudioCtx.sampleRate * dur);
+  const buf = termAudioCtx.createBuffer(1, bufSize, termAudioCtx.sampleRate);
+  const data = buf.getChannelData(0);
+  const secondHit = Math.floor(bufSize * 0.28);
+
+  for (let i = 0; i < bufSize; i++) {
+    const env1 = Math.exp(-i / (bufSize * 0.22));
+    const env2 = i > secondHit ? Math.exp(-(i - secondHit) / (bufSize * 0.28)) * 0.85 : 0;
+    data[i] = (Math.random() * 2 - 1) * Math.max(env1, env2);
+  }
+
+  // Deep plastic chassis thud
+  const lowSource = termAudioCtx.createBufferSource();
+  lowSource.buffer = buf;
+  const lowFilter = termAudioCtx.createBiquadFilter();
+  lowFilter.type = "lowpass";
+  lowFilter.frequency.setValueAtTime(210 * (isHeavyKey ? 0.75 : 1.0) + (Math.random() * 24 - 12), now);
+  lowFilter.Q.setValueAtTime(1.4, now);
+
+  const lowGain = termAudioCtx.createGain();
+  lowGain.gain.setValueAtTime(masterVol * 1.8, now);
+  lowGain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+  lowSource.connect(lowFilter);
+  lowFilter.connect(lowGain);
+  lowGain.connect(termAudioCtx.destination);
+  lowSource.start(now);
+
+  // Thick keycap clack
+  const midSource = termAudioCtx.createBufferSource();
+  midSource.buffer = buf;
+  const midFilter = termAudioCtx.createBiquadFilter();
+  midFilter.type = "bandpass";
+  const clackPitch = (phase === "down" ? 850 : 1050) * (isHeavyKey ? 0.80 : 1.0) + (Math.random() * 110 - 55);
+  midFilter.frequency.setValueAtTime(clackPitch, now);
+  midFilter.Q.setValueAtTime(1.1, now);
+
+  const midGain = termAudioCtx.createGain();
+  midGain.gain.setValueAtTime(masterVol * 1.1, now);
+  midGain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.85);
+
+  midSource.connect(midFilter);
+  midFilter.connect(midGain);
+  midGain.connect(termAudioCtx.destination);
+  midSource.start(now);
+}
+
+function playEnterChirp() {
+  if (!keySfxEnabled) return;
+  if (termAudioCtx.state === "suspended") termAudioCtx.resume();
+
+  const now = termAudioCtx.currentTime;
+  const vol = keySfxVolume * 0.35;
+
+  [
+    [480, 0.03, 0.035],
+    [720, 0.07, 0.045]
+  ].forEach(([freq, delay, dur]) => {
+    const osc = termAudioCtx.createOscillator();
+    const g = termAudioCtx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, now + delay);
+    g.gain.setValueAtTime(vol, now + delay);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + delay + dur);
+    osc.connect(g);
+    g.connect(termAudioCtx.destination);
+    osc.start(now + delay);
+    osc.stop(now + delay + dur + 0.01);
+  });
+}
+window.addEventListener("keydown", (e) => {
+  if (e.repeat) return;
+  if (ignoredKeySfx.includes(e.key)) return;
+
+  const isHeavy = (e.key === "Enter" || e.key === "Backspace" || e.key === " ");
+  play1980sKey("down", isHeavy);
+
+  if (e.key === "Enter") {
+    playEnterChirp();
+  }
+});
+
+window.addEventListener("keyup", (e) => {
+  if (ignoredKeySfx.includes(e.key)) return;
+  const isHeavy = (e.key === "Enter" || e.key === "Backspace" || e.key === " ");
+  play1980sKey("up", isHeavy);
+});
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js");
