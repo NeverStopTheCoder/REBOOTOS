@@ -237,6 +237,7 @@ Type HELP or ? to see available commands or ?? to see Advanced Commands.
     <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SCOL'); clearSelection()">+ REMOVE THE BLACK AND WHITE FILTER</button>
     <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SPOP'); clearSelection()">+ CONTRAST THE SCREEN BETTER</button>
     <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SFLAT'); clearSelection()">+ REMOVE THE EXTRA CONTRAST</button>
+    <button data-cat="screen" style="background:#4A4E91; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('GPX'); clearSelection()">+ GET A PIXEL COLOR</button>
     <button data-cat="variables" style="background:#B85A19; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('VAR'); clearSelection()">+ CREATE A VARIABLE</button>
     <button data-cat="variables" style="background:#B85A19; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('RVAR'); clearSelection()">+ REMOVE/DELETE A VARIABLE</button>
     <button data-cat="variables" style="background:#B85A19; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SVAR'); clearSelection()">+ SET A VARIABLE TO X</button>
@@ -678,6 +679,7 @@ printLine(" " + rawCommand);
         printLine("  SCOL                 - Resets the screen back to full color");
         printLine("  SPOP                 - Makes the Screen Contrast better making it Pop more");
         printLine("  SFLAT                - Removes the Extra Contrast");
+        printLine("  GPX <x> <y> <var>    - Gets The Pixel Color On Screen At The X and Y And Puts It In A Variable");
         printLine("--------------VARIABLE Commands--------------");
         printLine("  VAR <name> <value>   - Create a variable with a value (e.g. 13 or false or 'hi')");
         printLine("  RVAR <name>          - Removes/Deletes a Variable");
@@ -1685,6 +1687,26 @@ printLine(" " + rawCommand);
     //SFLAT COMMAND
     } else if (cmd === "SFLAT") {
     ctx.filter = "none"
+    //GPX COMMAND
+    } else if (cmd === "GPX") {
+    let x = Number(getValue(parts[1]));
+    let y = Number(getValue(parts[2]));
+    let variable = parts[3];
+    if (isNaN(x) || isNaN(y) || !variable) {
+    printLine("ERROR: Use GPX <x> <y> <var> (Example: GPX 80 60 MyColorVar)");
+    return;
+    }
+    const pixelData = ctx.getImageData(x, y, 1, 1).data;
+    const hexColor = rgbaToHex(pixelData);
+    for (let i = 0; i < Variables.length; i++) {
+    if (Variables[i].startsWith(variable + "|")) {
+    let newVal = hexColor
+    Variables[i] = variable + "|" + newVal;
+    //printLine(name + " is now " + newVal);
+    return;
+    }
+    }
+    printLine("ERROR: Variable not found");
     //ARY COMMAND
     } else if (cmd === "ARY") {
     let name = parts[1];
@@ -2685,6 +2707,9 @@ kbdDiv.addEventListener("pointerup", function (e) {
   } else if (cmd === "SFLAT") {
     row.style.backgroundColor = "#4A4E91";
     row.innerHTML = 'Remove The Extra Contrast';
+  }  else if (cmd === "GPX") {
+    row.style.backgroundColor = "#4A4E91";
+    row.innerHTML = 'Get The Pixel Color At X <input placeholder="X"> And Y <input placeholder="Y"> And Put It In A Variable With The Name <input placeholder="Name">';
   } else if (cmd === "VAR") {
     row.style.backgroundColor = "#B85A19";
     row.innerHTML = 'Create A Variable With The Name <input placeholder="Var"> And Make It Eqaul <input placeholder="X">';
@@ -3130,6 +3155,12 @@ function getCatColor(catName) {
     }
   }
   return "#B85A19";
+}
+function rgbaToHex(pixelData) {
+  let r = pixelData[0].toString(16).padStart(2, "0");
+  let g = pixelData[1].toString(16).padStart(2, "0");
+  let b = pixelData[2].toString(16).padStart(2, "0");
+  return "#" + r + g + b;
 }
 
 if ("serviceWorker" in navigator) {
