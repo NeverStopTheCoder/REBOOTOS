@@ -212,7 +212,7 @@ Type HELP or ? to see available commands or ?? to see Advanced Commands.
     <button data-cat="sound" style="background:#CF63CF; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SMODE'); clearSelection()">+ CAHNGE SOUND MODE</button>
     <button data-cat="draw" style="background:#1D5B9E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('DRAW'); clearSelection()">+ DRAW SQAURE</button>
     <button data-cat="draw" style="background:#1D5B9E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('FDRAW'); clearSelection()">+ DRAW RECTANGLE</button>
-    <button data-cat="draw" style="background:#1D5B9E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('DLINE'); clearSelection()">+ DRAW LINE</button>
+    <button data-cat="draw" style="background:#1D5B9E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('LDRAW'); clearSelection()">+ DRAW LINE</button>
     <button data-cat="draw" style="background:#1D5B9E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('CLS'); clearSelection()">+ CLEAR SCREEN</button>
     <button data-cat="draw" style="background:#1D5B9E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('SBG'); clearSelection()">+ SET BACKGROUND COLOR</button>
     <button data-cat="math" style="background:#277A3E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('ADD'); clearSelection()">+ CHANGE VAR BY X</button>
@@ -652,7 +652,7 @@ printLine(" " + rawCommand);
         printLine("  DRAW <x> <y> <hex>   - Draw a block on the screen of the hex color (e.g. DRAW 50 40 #00ff66)");
         printLine("  CLS                  - Clears the screen");
         printLine("  FDRAW <x> <y> <hex> <width> <height> - Draw a block with that width and height (e.g. DRAW 50 40 #00ff66 5 5)");
-        printLine("  DLINE <x1> <y1> <x2> <y2> <width> <hex> - Draw A Line from x1 and y1 to x2 and y2 and give it a width and color");
+        printLine("  LDRAW <x1> <y1> <x2> <y2> <width> <hex> - Draw A Line from x1 and y1 to x2 and y2 and give it a width and color");
         printLine("  SBG <hex>            - Changes The Background Color");
         printLine("--------------MATH Commands--------------");
         printLine("  ADD <var> <value>    - Adds a value to a Variable (e.g. ADD Lives 1)");
@@ -1237,8 +1237,8 @@ printLine(" " + rawCommand);
         if (showingScreen === false && gameLoop === null) { 
             toggleMode(); 
         }
-    //DLINE COMMAND
-    } else if (cmd === "DLINE") {
+    //LDRAW COMMAND
+    } else if (cmd === "LDRAW") {
     let x = Number(getValue(parts[1]));
     let y = Number(getValue(parts[2]));
     let x2 = Number(getValue(parts[3]));
@@ -1246,7 +1246,7 @@ printLine(" " + rawCommand);
     let width = Number(getValue(parts[5]));
     let hex = getValue(parts[6]);
     if (isNaN(x) || isNaN(y) || isNaN(x2) || isNaN(y2) || isNaN(width) || !hex) {
-    printLine("ERROR: Use DLINE <x1> <y1> <x2> <y2> <width> <hex> (Example: DLINE 10 10 100 100 5 #00ff66)");
+    printLine("ERROR: Use LDRAW <x1> <y1> <x2> <y2> <width> <hex> (Example: LDRAW 10 10 100 100 5 #00ff66)");
     return;
     }
     ctx.strokeStyle = hex;
@@ -2613,7 +2613,7 @@ kbdDiv.addEventListener("pointerup", function (e) {
   } else if (cmd === "FDRAW") {
     row.style.backgroundColor = "#1D5B9E";
     row.innerHTML = 'Draw a square at x <input placeholder="x"> y <input placeholder="y"> color <input placeholder="hex"> with width <input placeholder="width"> and height <input placeholder="height">';
-  } else if (cmd === "DLINE") {
+  } else if (cmd === "LDRAW") {
     row.style.backgroundColor = "#1D5B9E";
     row.innerHTML = 'Draw a Line at x <input placeholder="x"> y <input placeholder="y"> to x2 <input placeholder="x2"> y2 <input placeholder="y2"> width <input placeholder="width"> with color <input placeholder="hex">';
   }else if (cmd === "SBG") {
