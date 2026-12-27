@@ -283,6 +283,7 @@ Type HELP or ? to see available commands or ?? to see Advanced Commands.
     <button data-cat="arrays" style="background:#A63434; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('AGV'); clearSelection()">+ GRAB A VALUE IN A ARRAY AT A INDEX</button>
     <button data-cat="arrays" style="background:#A63434; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('RARY'); clearSelection()">+ REMOVE/DELETE A ARRAY</button>
     <button data-cat="arrays" style="background:#A63434; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('ASV'); clearSelection()">+ SET A VALUE IN A ARRAY AT A INDEX</button>
+    <button data-cat="arrays" style="background:#A63434; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('ARYL'); clearSelection()">+ GET A ARRAY LENGTH</button>
     <button data-cat="arrays" style="background:#A63434; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('ARV'); clearSelection()">+ REMOVE/DELETE A VALUE IN A ARRAY AT A INDEX</button>
     <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PBUILD'); clearSelection()">+ BUILD A SPRITE/IMAGE</button>
     <button data-cat="sprites" style="background:#157A6E; color:#fff; border:none; padding:5px 8px; border-radius:4px;" onclick="addBlock('PEDIT'); clearSelection()">+ EDIT A SPRITE/IMAGE</button>
@@ -730,6 +731,7 @@ printLine(" " + rawCommand);
         printLine("  RARY <name>          - Removes/Deletes a Array");
         printLine("  ASV <name> <index> <value> - Sets a Value at a Index in a Array");
         printLine("  ARV <name> <value>   - Removes/Deletes a value at a index in a Array");
+        printLine("  ARYL <name> <var>    - Gets The Length Of A Array And Puts it in a Variable");
         printLine("--------------SPRITE Commands--------------");
         printLine("  PBUILD <name> <width> <height> - Opens a Pixel Editor to Draw a Image/Sprite with name and a size");
         printLine("  PEDIT <name>                   - Opens a Pixel Editor to Edit a Image/Sprite");
@@ -2798,6 +2800,9 @@ kbdDiv.addEventListener("pointerup", function (e) {
   } else if (cmd === "ASV") {
     row.style.backgroundColor = "#A63434";
     row.innerHTML = 'Set A Value In A Array With The Name <input placeholder="Name"> At Index <input placeholder="Index"> To Value <input placeholder="Value">';
+  } else if (cmd === "ARYL") {
+    row.style.backgroundColor = "#A63434";
+    row.innerHTML = 'Get The Length Of A Array With The Name <input placeholder="Name"> And Put It In A Variable With The Name <input placeholder="Var">';
   } else if (cmd === "ARV") {
     row.style.backgroundColor = "#A63434";
     row.innerHTML = 'Remove A Value In A Array With The Name <input placeholder="Name"> At Index <input placeholder="Index">';
