@@ -3187,6 +3187,7 @@ function rgbaToHex(pixelData) {
 }
 
 function play1980sKey(phase = "down", isHeavyKey = false) {
+  if (showingScreen) return;
   if (!keySfxEnabled) return;
   if (termAudioCtx.state === "suspended") termAudioCtx.resume();
 
@@ -3242,6 +3243,7 @@ function play1980sKey(phase = "down", isHeavyKey = false) {
 }
 
 function playEnterChirp() {
+  if (showingScreen) return;
   if (!keySfxEnabled) return;
   if (termAudioCtx.state === "suspended") termAudioCtx.resume();
 
